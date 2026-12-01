@@ -6,9 +6,17 @@ SRC = os.path.join(ROOT, "src", "index.html")
 DST = os.path.join(ROOT, "index.html")
 
 html = open(SRC, encoding="utf-8").read()
-for i in (1, 2, 3):
+for i in (1, 2, 3, 4, 5, 6):
     src = os.path.join(ROOT, "assets", f"scene{i}_c.jpg")
-    b64 = base64.b64encode(open(src, "rb").read()).decode()
+    if os.path.exists(src):
+        b64 = base64.b64encode(open(src, "rb").read()).decode()
+    else:
+        from PIL import Image
+        import io
+        im = Image.new("RGB", (48, 64), (234, 224, 204))
+        buf = io.BytesIO(); im.save(buf, "JPEG", quality=80)
+        b64 = base64.b64encode(buf.getvalue()).decode()
+        print(f"!! placeholder used for IMG{i}")
     token = "{{IMG%d}}" % i
     if token not in html:
         print(f"!! token {token} not found in template")

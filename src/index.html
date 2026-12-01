@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- open-tonight v0.6.0 build: template (images inlined by build_html.py) -->
+<!-- open-tonight v0.7.0 build: template (images inlined by build_html.py) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -171,24 +171,47 @@ body{
 
 /* death */
 .death{min-height:65%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;gap:18px;padding:24px;}
+  text-align:center;gap:14px;padding:24px;}
 .death-stamp{font-size:56px;font-weight:900;color:#B4552D;border:4px solid #B4552D;
   padding:8px 20px;transform:rotate(-10deg);font-family:"Kaiti SC",KaiTi,STKaiti,serif;letter-spacing:10px;opacity:.9;}
+.death .death-et{font-size:20px;font-weight:800;letter-spacing:2px;}
 .death-copy{font-size:16px;line-height:2;color:var(--ink);}
+.death-stats{display:flex;gap:10px;justify-content:center;width:100%;margin-top:6px;}
+.death-stats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:10px 6px;display:flex;flex-direction:column;align-items:center;}
+.death-stats b{font-size:17px;font-weight:800;color:var(--accent);}
+.death-stats span{font-size:11px;color:var(--muted);margin-top:2px;}
 
-/* map */
+/* achievement toast */
+.achtoast{position:fixed;top:calc(76px + env(safe-area-inset-top));left:50%;
+  transform:translate(-50%,-16px);background:var(--ink);color:#FFFDF8;border-radius:12px;
+  padding:10px 18px;z-index:40;display:flex;gap:12px;align-items:center;opacity:0;
+  transition:opacity .4s, transform .4s;box-shadow:0 8px 24px rgba(42,38,32,.3);}
+.achtoast.show{opacity:1;transform:translate(-50%,0);}
+.achtoast b{font-size:11px;letter-spacing:2px;color:#C9A15A;font-weight:700;}
+.achtoast span{font-size:15px;font-weight:800;}
+
+/* map / 剧情线 */
+#hudMap{position:fixed;top:calc(14px + env(safe-area-inset-top));left:10px;z-index:6;
+  font-size:11px;color:var(--muted);background:var(--bg);border:1px solid var(--line);
+  border-radius:999px;padding:3px 10px;font-family:inherit;}
 #map{position:absolute;inset:0;background:rgba(42,38,32,.4);z-index:30;display:none;
   align-items:center;justify-content:center;padding:24px;}
 .mapcard{background:var(--bg);border-radius:16px;border:1.5px solid var(--ink);padding:20px;
-  width:100%;max-width:340px;font-size:14px;max-height:80dvh;overflow-y:auto;}
+  width:100%;max-width:340px;font-size:14px;max-height:82dvh;overflow-y:auto;}
 .mapcard .mt-title{font-size:18px;font-weight:800;margin-bottom:10px;letter-spacing:2px;}
 .mline{display:flex;align-items:center;gap:6px;margin:8px 0 2px;font-weight:700;}
 .mnode{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;}
-.mopts{color:var(--muted);font-size:13px;margin:0 0 8px 18px;line-height:1.9;}
-.mopts b{font-weight:700;}
-.mopts b.on{color:var(--accent);}
-.mopts b.danger{color:#B4552D;}
-.mstat{margin-top:10px;color:var(--muted);font-size:12px;border-top:1px dashed var(--line);padding-top:10px;line-height:1.8;}
+.mdec{margin:10px 0;}
+.mdec .mhead{font-weight:800;font-size:14px;margin-bottom:6px;}
+.mdec .mhead i,.mopt i,.mstat{font-style:normal;color:var(--muted);}
+.mdec .mhead i{font-size:11px;margin-left:8px;font-weight:400;}
+.mopt{background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:8px 12px;margin-bottom:6px;font-size:14px;line-height:1.5;cursor:pointer;}
+.mopt:active{transform:translateY(1px);}
+.mopt.picked{border-color:#6B8B52;background:#F2F6EA;}
+.mopt.picked i{color:#6B8B52;font-size:11px;margin-left:6px;}
+.mstat{margin-top:10px;font-size:12px;border-top:1px dashed var(--line);padding-top:10px;line-height:1.8;}
 
 /* confirm */
 #confirm{position:absolute;inset:0;background:rgba(42,38,32,.35);z-index:30;display:flex;
@@ -209,6 +232,7 @@ body{
   <div id="delta"></div>
   <div id="stage"></div>
   <div id="acts"></div>
+  <button id="hudMap" type="button">剧情线</button>
   <div id="cover" style="display:none"></div>
   <div id="map"></div>
   <div id="confirm" style="display:none"></div>
@@ -229,7 +253,7 @@ body{
 var SAVE_KEY = 'ot_save';
 
 /* 图片（构建脚本会把占位符替换成 base64 内联） */
-var IMG = {1:'{{IMG1}}', 2:'{{IMG2}}', 3:'{{IMG3}}'};
+var IMG = {1:'{{IMG1}}', 2:'{{IMG2}}', 3:'{{IMG3}}', 4:'{{IMG4}}', 5:'{{IMG5}}', 6:'{{IMG6}}'};
 var HERO = '{{HERO}}';
 var DISH = {D1:'{{D1}}',D2:'{{D2}}',D3:'{{D3}}',D4:'{{D4}}',D5:'{{D5}}',D6:'{{D6}}',D7:'{{D7}}',D8:'{{D8}}',D9:'{{D9}}'};
 
@@ -241,6 +265,7 @@ var S = {
   flags: {coolerPaid:0, debtPromise:0, menuFull:0, menuSign:0, backpay:0, refund:0},
   ledger: [{a:3000, t:'开门余额', e:'「十二桌，一个都没退。」'}],
   entered: {},
+  history: [],
   node: 'cover'
 };
 
@@ -454,72 +479,180 @@ function gameFail(){
 }
 window.otFinishGame = function(ok){ if(!gameState) return; if(ok) gameSuccess(); else gameFail(); };
 
-/* ---------- 检查点与死局 ---------- */
-function saveCheckpoint(){
-  try{ localStorage.setItem('ot_cp', JSON.stringify({node:S.node, s:S})); }catch(e){}
+/* ---------- 检查点与死局（v0.7：历史快照版） ---------- */
+function pushHistory(){
+  var hist = S.history || [];
+  if(!hist.length || hist[hist.length-1].node !== S.node){
+    var snap = JSON.parse(JSON.stringify(S));
+    S.history = hist.concat([{node:S.node, s:snap, picked:null}]);
+  }
+}
+function markPicked(k){
+  var hist = S.history || [];
+  for(var i=hist.length-1;i>=0;i--){
+    if(hist[i].node === S.node){ hist[i].picked = k; break; }
+  }
 }
 function restoreCheckpoint(){
-  try{
-    var cp = JSON.parse(localStorage.getItem('ot_cp') || 'null');
-    if(cp && cp.s && NODES[cp.node]){ S = cp.s; S.node = cp.node; curImg = 0; go(cp.node); return; }
-  }catch(e){}
+  var hist = S.history || [];
+  if(hist.length){
+    var ent = hist[hist.length-1];
+    S = JSON.parse(JSON.stringify(ent.s));
+    curImg = 0;
+    go(S.node);
+    return;
+  }
   resetState(); renderCover();
 }
+/* ---------- 成就系统 ---------- */
+var ACH_DEFS = [
+  {id:'open_tonight', name:'今晚不关门', d:'把十二桌办到散席'},
+  {id:'deal', name:'合作愉快', d:'把店卖了个好价钱'}
+];
+function unlockAchievement(id){
+  var ach = [];
+  try{ ach = JSON.parse(localStorage.getItem('ot_ach')||'[]'); }catch(e){}
+  if(ach.indexOf(id)>=0) return false;
+  ach.push(id);
+  try{ localStorage.setItem('ot_ach', JSON.stringify(ach)); }catch(e){}
+  return true;
+}
+function achToast(id){
+  var def = ACH_DEFS.filter(function(a){return a.id===id;})[0];
+  if(!def) return;
+  var t = document.createElement('div');
+  t.className = 'achtoast';
+  t.innerHTML = '<b>成就解锁</b><span>'+escapeHtml(def.name)+'</span>';
+  document.getElementById('wrap').appendChild(t);
+  setTimeout(function(){ t.classList.add('show'); }, 100);
+  setTimeout(function(){ t.classList.remove('show'); }, 2800);
+  setTimeout(function(){ t.remove(); }, 3300);
+}
+
 function renderDeath(nd){
+  var firstTime = unlockAchievement('deal');
   stage.innerHTML = '';
   var d = document.createElement('div'); d.className='death';
-  d.innerHTML = '<div class="death-stamp">转让</div><div class="death-copy">'+
-    '你把十二桌，转给了福满楼。<br>第二天，回春楼的门板上，贴出一张转让纸。<br>刘顺在电话里说：合作愉快。'+
+  d.innerHTML = '<div class="death-stamp">转让</div>'+
+    '<div class="death-et">结局 · 合作愉快</div>'+
+    '<div class="death-copy">你把十二桌，转给了福满楼。<br>第二天，回春楼的门板上，贴出一张转让纸。<br>刘顺在电话里说：合作愉快。</div>'+
+    '<div class="death-stats">'+
+      '<div><b>+960</b><span>介绍费</span></div>'+
+      '<div><b>0</b><span>口碑</span></div>'+
+      '<div><b>转让</b><span>回春楼</span></div>'+
     '</div>';
   stage.appendChild(d);
   acts.innerHTML = '';
-  var b1 = document.createElement('button'); b1.className='btn primary'; b1.type='button'; b1.textContent='回到上一个决定';
-  b1.onclick = function(){ restoreCheckpoint(); };
-  var b2 = document.createElement('button'); b2.className='btn ghost'; b2.type='button'; b2.textContent='从头再来';
-  b2.onclick = function(){ try{ localStorage.removeItem('ot_save'); }catch(e){} resetState(); renderCover(); };
+  var b1 = document.createElement('button'); b1.className='btn primary'; b1.type='button'; b1.textContent='从头再来';
+  b1.onclick = function(){ try{ localStorage.removeItem('ot_save'); }catch(e){} resetState(); save(); renderCover(); };
+  var b2 = document.createElement('button'); b2.className='btn ghost'; b2.type='button'; b2.textContent='回到上一个决定';
+  b2.onclick = function(){ restoreCheckpoint(); };
   acts.appendChild(b1); acts.appendChild(b2);
+  if(firstTime){ achToast('deal'); }
 }
 
-/* ---------- 路线图 ---------- */
+/* ---------- 剧情线（分支回溯面板） ---------- */
+var DEC_META = [
+  {node:'s03', title:'决定一 · 冷柜'},
+  {node:'s09', title:'决定二 · 菜单'},
+  {node:'s14', title:'决定三 · 欠薪'}
+];
+
 function renderMap(){
   var ov = document.getElementById('map');
   ov.style.display='flex';
   var unlocked = [];
   try{ unlocked = JSON.parse(localStorage.getItem('ot_routes')||'[]'); }catch(e){}
   var cur = S.route || '';
-  function m(i, a, b, c){
-    var s = '<div class="mopts">'+
-      '<b class="'+(cur[i]==='A'?'on':'')+'">A '+a+'</b>　'+
-      '<b class="'+(cur[i]==='B'?'on':'')+'">B '+b+'</b>';
-    if(c) s += '　<b class="danger">'+c+'</b>';
-    return s+'</div>';
-  }
-  ov.innerHTML = '<div class="mapcard">'+
-    '<div class="mt-title">路线图</div>'+
-    '<div class="mline"><span class="mnode">开场 · 债主抵柜</span></div>'+
-    m(0, '付 800', '签字 1,000')+
-    '<div class="mline"><span class="mnode">刘顺撬席</span></div>'+
-    m(1, '补货 700', '换招牌 400', 'C 转席+960 → 死局')+
-    '<div class="mline"><span class="mnode">欠薪危机</span></div>'+
-    m(2, '结薪 600 · 人手+1', '退款 360 · 口碑+1')+
-    '<div class="mline"><span class="mnode">豆腐开花</span><span class="mnode">结算</span></div>'+
-    '<div class="mstat">暖色名字 = 自己人　冷色名字 = 对头<br>本次路线：'+(cur||'—')+'<br>已解锁：'+unlocked.length+' / 8 条路线</div>'+
-    '<button class="btn ghost" id="mapClose" type="button" style="margin-top:12px;">收起</button>'+
-  '</div>';
+  var H = S.history || [];
+
+  var html = '<div class="mapcard"><div class="mt-title">剧情线</div>'+
+    '<div class="mline"><span class="mnode">开场 · 债主抵柜</span></div>';
+  DEC_META.forEach(function(dec){
+    var ent = null;
+    for(var i=0;i<H.length;i++){ if(H[i].node===dec.node){ ent = H[i]; } }
+    var isCurrent = S.node === dec.node;
+    html += '<div class="mdec"><div class="mhead">'+dec.title+(ent?'':'<i>未到</i>')+(isCurrent?'<i>等待选择</i>':'')+'</div>';
+    if(ent || isCurrent){
+      ['a','b','c'].forEach(function(k){
+        var c = NODES[dec.node].choice[k];
+        if(!c) return;
+        var picked = ent && ent.picked===k;
+        html += '<div class="mopt'+(picked?' picked':'')+'" data-node="'+dec.node+'" data-k="'+k+'">'+
+          (picked?'● ':'○ ')+escapeHtml(c.label)+(picked?'<i>本局</i>':'')+'</div>';
+      });
+    }
+    html += '</div>';
+  });
+  html += '<div class="mline"><span class="mnode">豆腐开花</span><span class="mnode">结算</span></div>';
+  var ach = [];
+  try{ ach = JSON.parse(localStorage.getItem('ot_ach')||'[]'); }catch(e){}
+  html += '<div class="mdec"><div class="mhead">成就</div>';
+  ACH_DEFS.forEach(function(a){
+    var un = ach.indexOf(a.id)>=0;
+    html += '<div class="mopt'+(un?' picked':'')+'" style="cursor:default;">'+
+      (un?'● ':'○ ')+escapeHtml(a.name)+'<i>'+(un?escapeHtml(a.d):'???')+'</i></div>';
+  });
+  html += '</div>'+
+    '<div class="mstat">点任意选项，回到那个决定重选；之后的进度会重来。<br>暖色名字 = 自己人　冷色 = 对头 ｜ 已解锁 '+unlocked.length+'/8 条路线</div>'+
+    '<button class="btn ghost" id="mapClose" type="button" style="margin-top:10px;">收起</button></div>';
+  ov.innerHTML = html;
+
+  ov.querySelectorAll('.mopt').forEach(function(el){
+    el.onclick = function(){
+      var node = el.dataset.node;
+      var ent = null;
+      for(var i=0;i<(S.history||[]).length;i++){ if(S.history[i].node===node){ ent = S.history[i]; } }
+      if(!ent){
+        mgToastMap('还没走到这一步');
+        return;
+      }
+      askJump(node, ent, el.dataset.k);
+    };
+  });
   ov.querySelector('#mapClose').onclick = function(){ ov.style.display='none'; };
+}
+
+function mgToastMap(text){
+  var t = document.createElement('div');
+  t.className = 'mg-msg show';
+  t.style.position = 'fixed'; t.style.top = '38%';
+  t.textContent = text;
+  document.getElementById('wrap').appendChild(t);
+  setTimeout(function(){ t.remove(); }, 1200);
+}
+
+function askJump(node, ent){
+  var cf = document.getElementById('confirm');
+  cf.style.display='flex';
+  cf.innerHTML = '<div class="card">'+
+    '<div class="ct">回到这个决定？</div>'+
+    '<div class="cd">从「'+(DEC_META.filter(function(d){return d.node===node;})[0]||{}).title+'」开始，之后的选择和进度会重置。</div>'+
+    '<button class="btn ghost" id="jNo" type="button">先不了</button>'+
+    '<button class="btn primary" id="jYes" type="button">回去重选</button>'+
+  '</div>';
+  document.getElementById('jNo').onclick = function(){ cf.style.display='none'; };
+  document.getElementById('jYes').onclick = function(){
+    cf.style.display='none';
+    document.getElementById('map').style.display='none';
+    S = JSON.parse(JSON.stringify(ent.s));
+    curImg = 0;
+    go(node);
+  };
 }
 
 /* ---------- 节拍数据（Sol v0.3 剧本） ---------- */
 var NODES = {
   cover:{img:1, cover:true},
 
-  /* 身份卡：我是谁 */
+  /* 身份卡：我是谁（直给版） */
   s00:{img:1, lines:[
-    {t:'回春楼，开了三十年。'},
-    {t:'师傅走后三个月：一笔冷柜的债，一份欠了两年的工钱，招牌上落了灰。'},
-    {t:'你是他最后一个徒弟。全套手艺都在你手上——只是还没人见过。'},
-    {t:'今晚，十二桌寿宴。全城都等着看这家店关门。'}
-  ], btn:'接过围裙，开店'},
+    {t:'你是谁——回春楼的新老板。三个月前，师傅把这家店留给了你。'},
+    {t:'今晚的任务——十二桌寿宴，一桌都不能砸。'},
+    {t:'你手里——只有 3,000 块。'},
+    {t:'全城，都在等这家店关门。'},
+    {t:'今晚，这家店归我管。'}
+  ], btn:'今晚开店'},
 
   /* 第一拍：车轮压住围裙 */
   s01:{img:1, lines:[
@@ -530,11 +663,11 @@ var NODES = {
   ], btn:'继续'},
 
   s02:{img:1, lines:[
-    {t:'围裙挂在你肩上，旧线头露出外面。这是师傅的。'},
-    {sp:'你', t:'抬手拦住债主："这是师傅的。"'},
+    {t:'围裙挂在你肩上，旧线头露着。'},
+    {sp:'你', t:'"这是师傅的。"'},
     {sp:'债主', t:'"按章办。"他把封条拍在柜门上。'},
     {t:'债主拽下围裙，拖过手推车轮下——两道黑轮印。'},
-    {sp:'债主', t:'"十二桌？来，都看看。你们老板，连他师傅的围裙都保不住。"'}
+    {sp:'债主', t:'"都看看——连他师傅的围裙都保不住。"'}
   ], btn:'继续'},
 
   s03:{img:1, lines:[
@@ -558,42 +691,44 @@ var NODES = {
   ], btn:'继续'},
 
   /* 动机桥：为什么你来端菜 */
-  s04x:{img:1, next:'g1', lines:[
+  s04x:{img:4, next:'g1', lines:[
     {t:'债主一走，堂屋静了半秒。'},
-    {sp:'老太太', t:'敲了敲碗："先上凉菜！我们边吃边等。"'},
+    {t:'老太太敲了敲碗。'},
+    {sp:'老太太', t:'"凉菜先上，我们边吃边等——我等得起。"'},
     {sp:'阿禾', t:'"老板——十、十二桌，我端不过来……"'},
     {t:'你把围裙往肩上一勒。'}
   ], btn:'继续'},
 
   /* 第二拍：刘顺把十二桌报成自己的 */
-  s05:{img:1, lines:[
-    {t:'你捡起围裙，搭回肩上——没系。'},
+  s05:{img:4, lines:[
+    {t:'你捡起围裙，搭回肩上。'},
     {t:'刘顺捏着转席单进了门，拇指盖住最下面一栏。'},
     {sp:'刘顺', t:'"老姐姐，十二桌我都替您问好了。现在起身，我带路。"'},
     {t:'老太太把寿碗一扣，碗底磕在桌上。'},
     {sp:'老太太', t:'"我坐得好好的。"'}
   ], btn:'继续'},
 
-  s06:{img:1, lines:[
+  s06:{img:4, lines:[
     {t:'刘顺把缺货单拍在寿字底下。'},
     {sp:'刘顺', t:'"小老板，鱼、肘子、虾，一样没到。老太太八十整寿，你就上三盆白饭？"'},
-    {t:'老太太把寿碗翻过来，压住刘顺摊开的转席单。'},
+    {t:'老太太翻过寿碗，压住转席单。'},
     {sp:'老太太', t:'"给我办的寿，我坐哪桌还得你安排？"'}
   ], btn:'继续'},
 
-  s07:{img:1, lines:[
-    {t:'阿禾从门边的夹板上，取下一张早上司机留下的派货联。'},
-    {sp:'阿禾', t:'结结巴巴："老板——同、同一批货，改派了。"'},
+  s07:{img:4, lines:[
+    {t:'阿禾从门边夹板上取下派货联，跑过来，话都说不利索。'},
+    {sp:'阿禾', t:'"老板——同、同一批货，改派了。"'},
     {note:'原送回春楼 ｜ 改送福满楼 ｜ 改派栏：刘顺', nt:'派货联'}
   ], btn:'继续'},
 
-  s08:{img:1, lines:[
+  s08:{img:4, lines:[
     {t:'刘顺当着十二桌摊开转席单，拇指还是盖着最下面一栏。'},
     {sp:'刘顺', t:'"福满楼的席给你们留着呢。现在起身，我带路。"'},
-    {t:'老太太把手按在桌沿："我坐得好好的。"'}
+    {t:'老太太把手按在桌沿。'},
+    {sp:'老太太', t:'"我坐得好好的。"'}
   ], btn:'继续'},
 
-  s09:{img:1, lines:[
+  s09:{img:4, lines:[
     {t:'阿禾把两张单夹在出菜口。'},
     {note:'西街铺急送：700 ｜ 三道招牌备货：400', nt:'两张单'},
     {sp:'阿禾', t:'"都、都能出十二桌。老板——你定。"'}
@@ -602,50 +737,54 @@ var NODES = {
        apply:function(){ pay(700,'急送补货','老太太「鱼还有就行，我这桌等着。」'); S.flags.menuFull=1; }},
     b:{label:'换三道招牌菜。', sub:'现金 −400 · 酱肉、脆藕、酒酿圆子', fb:'s09b',
        apply:function(){ pay(400,'三道招牌','老太太「这锅，咱这桌先留一盘。」'); S.flags.menuSign=1; }},
-    c:{label:'把十二桌转给福满楼，收九百六。', sub:'刘顺笑着递过转席单 · 现在 +960 元', fb:'dead1', danger:1,
+    c:{label:'把十二桌转给福满楼，收九百六。', sub:'刘顺笑着递过转席单 · 现在 +960 元', fb:'dead1',
        apply:function(){ S.flags.soldOut=1; }}
   }},
 
   g1:{game:'g1', next:'s05'},
 
-  s09a:{img:1, next:'s10', lines:[
-    {t:'到账声响。阿禾撕下急送联："东西齐了，开火！"'},
-    {t:'老太太远远看了一眼："鱼还有就行，我这桌等着。"'}
+  s09a:{img:4, next:'s10', lines:[
+    {t:'到账声响。阿禾撕下急送联，喊了一嗓子。'},
+    {sp:'阿禾', t:'"东西齐了，开火！"'},
+    {t:'老太太远远看了一眼。'},
+    {sp:'老太太', t:'"鱼还有就行，我这桌等着。"'}
   ], btn:'继续'},
 
-  s09b:{img:1, next:'s10', lines:[
+  s09b:{img:4, next:'s10', lines:[
     {t:'到账声响。阿禾夹好收讫联，掀开酱肉锅盖。'},
     {sp:'老太太', t:'闻见那口酱香："这锅，咱这桌先留一盘。"'}
   ], btn:'继续'},
 
   s10:{img:2, lines:[
     {t:'菜单页角掀开，寿汤那行被圈了两道。'},
-    {t:'老太太朝厨房扬声："三十年前那碗菊花豆腐——你师傅的手艺，还留着没？"'},
+    {t:'老太太朝厨房扬声。'},
+    {sp:'老太太', t:'"三十年前那碗菊花豆腐——你师傅的手艺，还留着没？"'},
     {t:'你拉开冷柜，取出一板嫩豆腐。'}
   ], btn:'继续'},
 
   /* 第三拍：十二桌都听见她讨工钱 */
-  s11:{img:1, lines:[
+  s11:{img:6, lines:[
     {t:'阿禾一手端两盘，鞋跟勾住空凳。汤泼在托盘里。'},
     {t:'老太太把寿碗一顿。'},
     {sp:'老太太', t:'"哎哟，端个盘子都端不稳。这店，还能开下去吗？"'}
   ], btn:'继续'},
 
-  s12:{img:1, lines:[
+  s12:{img:6, lines:[
     {t:'前领班陈姐接住托盘。她从围裙口袋里，抽出一张工资条。'},
     {note:'欠 600 ｜ 经手：师傅 ｜ 揣了两年', nt:'工资条'},
     {sp:'陈姐', t:'"他跑了十趟。你骂谁？"'},
     {t:'她把工资条转向你。'}
   ], btn:'继续'},
 
-  s13:{img:1, lines:[
-    {t:'最早到的那桌，把根联立在桌上："我们从五点，等到现在。"'},
+  s13:{img:6, lines:[
+    {t:'最早到的那桌，把根联立在桌上。'},
+    {sp:'那桌客人', t:'"我们从五点，等到现在。"'},
     {t:'老太太把十二张桌牌往桌边一推。'},
     {sp:'老太太', t:'"钱有人认。我们十二桌的菜呢？谁认？"'},
     {t:'她扶着快掉下去的桌牌，看着你。'}
   ], btn:'继续'},
 
-  s14:{img:1, lines:[
+  s14:{img:6, lines:[
     {t:'你扶正十二张桌牌，把欠薪联压平。'},
     {sp:'你', t:'"都听见了。我现在认一笔。"'}
   ], choice:{
@@ -655,17 +794,17 @@ var NODES = {
        apply:function(){ pay(360,'等席退款','末桌客人「连门口这桌也有。」', 1); S.flags.refund=1; tickCash(12, 30); }}
   }},
 
-  s14a:{img:1, next:'s15', lines:[
+  s14a:{img:6, next:'s15', lines:[
     {t:'到账声响。陈姐在工资条上签了字。'},
-    {sp:'陈姐', t:'"这笔平了。报桌次——一到四桌，先上热菜。"'}
+    {sp:'陈姐', t:'"这笔平了——师傅欠的账，徒弟清了。报桌次，一到四桌，先上热菜。"'}
   ], btn:'继续'},
 
-  s14b:{img:1, next:'s15', lines:[
+  s14b:{img:6, next:'s15', lines:[
     {t:'十二声短促的到账音。末桌客人把第十二张退款根联，按到桌牌下。'},
     {sp:'末桌客人', t:'"连门口这桌也有。十二张，一张不少。"'}
   ], btn:'继续'},
 
-  s15:{img:1, linesFn:function(){
+  s15:{img:5, linesFn:function(){
     if(S.flags.backpay) return [
       {t:'陈姐把托盘往出菜口一架。'},
       {sp:'陈姐', t:'"热菜走右边。阿禾，抬头，桌号喊给我。"'},
@@ -679,7 +818,7 @@ var NODES = {
   }, btn:'继续'},
 
   /* 第四拍：把扣下去的碗翻过来 */
-  s16:{img:1, lines:[
+  s16:{img:6, lines:[
     {t:'刘顺提起老太太的外套，搭在自己胳膊上。'},
     {sp:'刘顺', t:'"大娘，咱起来吧。再等下去，这十二桌都得跟您一块儿饿。"'},
     {t:'老太太攥着椅子扶手。'}
@@ -696,7 +835,7 @@ var NODES = {
     ];
   }, btn:'继续'},
 
-  s18:{img:1, linesFn:function(){
+  s18:{img:5, linesFn:function(){
     if(S.flags.backpay) return [
       {t:'陈姐报桌号，第一轮热盘落齐。'},
       {t:'阿禾端着老太太那盘，手没抖。'},
@@ -708,7 +847,7 @@ var NODES = {
     ];
   }, btn:'继续'},
 
-  s19:{img:1, lines:[
+  s19:{img:5, lines:[
     {t:'老太太夹了一口，把外套从刘顺臂弯里抽回来。'},
     {sp:'老太太', t:'"我坐得好好的。你老催我起来干什么？"'}
   ], btn:'继续'},
@@ -718,7 +857,8 @@ var NODES = {
   /* 动机桥：热菜冲刺（ORDER 里排在 s18 之后、g2 之前） */
   s18b:{img:2, next:'g2', linesFn:function(){
     if(S.flags.backpay) return [
-      {sp:'陈姐', t:'拍了两下铲子："热菜堵在出菜口了。老板，你来端，我喊桌号。"'},
+      {t:'陈姐拍了两下铲子。'},
+      {sp:'陈姐', t:'"热菜堵在出菜口了。老板，你来端，我喊桌号。"'},
       {t:'你把袖口一挽。'}
     ];
     return [
@@ -728,7 +868,7 @@ var NODES = {
   }, btn:'继续'},
 
   /* 第五拍：把砧板底下的头名翻出来 */
-  s21:{img:1, lines:[
+  s21:{img:6, lines:[
     {t:'刘顺用指尖推了推老太太面前的空汤碗。'},
     {sp:'刘顺', t:'"三十年前那碗菊花豆腐？你敢端，我就当着十二桌数数——里头有几块碎渣。"'}
   ], btn:'继续'},
@@ -753,53 +893,54 @@ var NODES = {
     {t:'这一刀，是替他补的。'}
   ], btn:'继续'},
 
-  s25:{img:1, lines:[
+  s25:{img:5, lines:[
     {t:'老太太把碗往自己跟前一拢。'},
     {sp:'老太太', t:'"三十年了。这口，我认。"'},
-    {t:'她把勺子一放，看向刘顺："你倒是数啊，碎渣在哪儿呢？"'},
+    {t:'她把勺子一放，看向刘顺。'},
+    {sp:'老太太', t:'"你倒是数啊，碎渣在哪儿呢？"'},
     {t:'满堂没人说话。刘顺猛地抖开转席单。'}
   ], btn:'继续'},
 
-  s25b:{img:1, lines:[
+  s25b:{img:5, lines:[
     {t:'席间，厂里来吃席的采购把一张盖公章的询价单推过来。'},
     {sp:'厂里采购', t:'"二十四份盒饭。这碗汤，我看完了。"'}
   ], btn:'继续'},
 
   /* 第六拍：让他把每桌八十念出来 */
-  s26:{img:1, lines:[
+  s26:{img:6, lines:[
     {t:'刘顺把转席单拍到报纸上。'},
-    {sp:'刘顺', t:'"汤做成花也没用。老太太签过字！十二桌都归福满楼。走！"'},
+    {sp:'刘顺', t:'"汤做成花也没用！老姐姐的字，白纸黑字——十二桌，归福满楼！走！"'},
     {t:'他拖开一把椅子。满堂只响这一下。'}
   ], btn:'继续'},
 
-  s27:{img:1, lines:[
+  s27:{img:6, lines:[
     {t:'老太太把自己的订席单贴到转席单旁。'},
     {t:'真签名旁洇着月牙形墨团；转席单上，连那弯月牙都是印刷的网点。'},
     {sp:'老太太', t:'"想让我挪桌？把我签的字拿来。你敢再说一遍，我签了什么？"'}
   ], btn:'继续'},
 
-  s28:{img:1, lines:[
+  s28:{img:6, lines:[
     {t:'你把派货联压在转席单上。改派去向和接席店，都写着「福满楼」。'},
     {sp:'你', t:'"改派是你签的。你先把我的鱼送过去，再回来叫老太太挪桌？"'}
   ], btn:'继续'},
 
-  s29:{img:1, lines:[
-    {t:'刘顺伸手抽单，拇指一缩——底栏露了出来。老太太拿寿碗压住纸角。'},
-    {sp:'老太太', t:'"哎哟，这栏写的什么？我给大伙念念——"'},
+  s29:{img:6, lines:[
+    {t:'刘顺伸手抽单，拇指一缩——底栏露了出来。'},
+    {t:'老太太拿寿碗压住纸角。'},
     {sp:'老太太', t:'"转席介绍费，一桌八十。"'},
     {sp:'老太太', t:'"十二桌。"'},
     {sp:'老太太', t:'"九百六。"'},
-    {t:'全场倒吸一口气。刘顺抽单的手绷直，纸角绷直，碗纹丝不动。'}
+    {t:'全场倒吸气。纸角绷直，碗纹丝不动。'}
   ], btn:'继续'},
 
-  s30:{img:1, lines:[
+  s30:{img:6, lines:[
     {t:'老太太端起寿碗，接着喝汤。'},
     {t:'刘顺把露过字的底栏折进纸里，拇指沿折缝压了两遍。'},
     {t:'他贴着墙走出去。十二桌，一把椅子也没挪。'}
   ], btn:'继续'},
 
   /* 第七拍：钱一笔笔过，门再开一次 */
-  s31:{img:1, onEnter:function(){ gain(4800,'十二桌寿宴到账','阿禾「十、十二桌，齐！」'); }, lines:[
+  s31:{img:5, onEnter:function(){ gain(4800,'十二桌寿宴到账','阿禾「十、十二桌，齐！」'); }, lines:[
     {t:'老太太把订席单翻过来，指尖点住合计栏。'},
     {sp:'老太太', t:'"结账。十二桌的钱，给人家结清楚——娃忙一晚上了。"'},
     {t:'你掏出收款码。手机一亮，到账声响，现金跳 +4,800。'},
@@ -816,7 +957,8 @@ var NODES = {
   s33:{img:3, linesFn:function(){
     if(S.flags.coolerPaid) return [
       {t:'债主来取推车，伸手摸向那条围裙。'},
-      {t:'你把盖章的存根递到他指尖："你盖的清讫。车拿走。"'},
+      {t:'你把盖章的存根递到他指尖。'},
+      {sp:'你', t:'"你盖的清讫。车拿走。"'},
       {t:'债主收回手，推着车出了门。'}
     ];
     return [
@@ -833,7 +975,7 @@ var NODES = {
   ], btn:'继续'},
 
   s35:{img:3, lines:[
-    {t:'厂里采购跨过迎门垫，把试供单放在柜上——纸角压住旧菜牌。'},
+    {t:'厂里采购跨过迎门垫，把试供单放在柜上。'},
     {t:'试供单上的「24」被划掉，改成：一百二十份。'},
     {t:'验收那一栏，印着一个名字——许立春。'},
     {sp:'厂里采购', t:'"今早采购，还把你家划掉过。明早五点半，她亲自来验。"'}
@@ -948,7 +1090,8 @@ function render(){
   var delay = FAST ? 80 : total * 0.12 * 1000;
   acts.innerHTML='';
   if(nd.choice){
-    saveCheckpoint();
+    pushHistory();
+    save();
     ['a','b','c'].forEach(function(k){
       var c = nd.choice[k];
       if(!c) return;
@@ -964,6 +1107,7 @@ function render(){
           var ch = NODES[S.node].choice[b._k];
           ch.apply();
           S.route = (S.route || '') + (b._k==='a'?'A':b._k==='b'?'B':'C');
+          markPicked(b._k);
           save();
           go(ch.fb);
         };
@@ -1042,6 +1186,7 @@ function resetState(){
     flags: {coolerPaid:0, debtPromise:0, menuFull:0, menuSign:0, backpay:0, refund:0},
     ledger: [{a:3000, t:'开门余额', e:'「十二桌，一个都没退。」'}],
     entered: {},
+    history: [],
     node: 'cover'
   };
 }
@@ -1051,6 +1196,7 @@ function renderSettle(){
   if(!S._settled){
     S.rep = (S.flags.menuSign ? 3 : 2) + (S.flags.refund ? 1 : 0);
     S._settled = 1;
+    if(unlockAchievement('open_tonight')){ achToast('open_tonight'); }
     if(S.route && S.route.length >= 3 && S.route.indexOf('C') < 0){
       try{
         var rs = JSON.parse(localStorage.getItem('ot_routes') || '[]');
@@ -1135,6 +1281,7 @@ function askRestart(){
 /* ---------- 调试钩子 ---------- */
 window.otDebug = function(){ return JSON.parse(JSON.stringify(S)); };
 window.otGo = function(id){ go(id); };
+document.getElementById('hudMap').onclick = function(){ renderMap(); };
 
 /* ---------- 启动 ---------- */
 var sv = loadSave();

@@ -190,16 +190,60 @@ async function playToSettle(p, route) {
     for (let i = 0; i < 4; i++) await advance(p); // s05-s08
     await advance(p, 2);   // s09 c 转席 -> 死局
     await sleep(400);
-    const deadTxt = await p.evaluate(() => document.querySelector('.death') ? document.querySelector('.death').textContent : '');
-    assert(deadTxt.includes('转让'), `死局卡缺失: "${deadTxt.slice(0, 40)}"`);
+    const dead = await p.evaluate(() => ({
+      txt: document.querySelector('.death') ? document.querySelector('.death').textContent : '',
+      ach: localStorage.getItem('ot_ach') || ''
+    }));
+    assert(dead.txt.includes('转让'), `死局卡缺失: "${dead.txt.slice(0, 40)}"`);
+    assert(dead.txt.includes('合作愉快'), `死局缺结局标题`);
+    assert(dead.txt.includes('+960'), `死局缺结局数据`);
+    assert(dead.ach.includes('deal'), `成就「合作愉快」未解锁: ${dead.ach}`);
     const btns = await p.$$('#acts .btn');
-    await btns[0].click(); // 回到上一个决定
+    let backBtn = null;
+    for (const b of btns) {
+      const txt = await b.evaluate(el => el.textContent);
+      if (txt.includes('回到上一个决定')) { backBtn = b; break; }
+    }
+    await backBtn.click();
     await sleep(400);
     const st = await p.evaluate(() => window.otDebug());
     assert(st.node === 's09', `恢复节点 ${st.node} ≠ s09`);
     assert(st.cash === 2200, `恢复现金 ${st.cash} ≠ 2200`);
     assert(st.route === 'A', `路线记录 "${st.route}" ≠ "A"`);
     assert(st.flags.menuSign === 0 && st.flags.menuFull === 0, '检查点状态被污染');
+    await ctx.close();
+  }
+
+  /* 剧情线：分支回溯重选 */
+  {
+    const { p, ctx } = await newGame(b);
+    for (let i = 0; i < 3; i++) await advance(p);
+    await advance(p, 0);   // C1 A
+    await advance(p);      // fb
+    await advance(p);      // s04x
+    await waitGame(p); await finishGame(p, true); // g1
+    await advance(p);      // s05
+    await p.evaluate(() => { document.getElementById('hudMap').click(); });
+    await sleep(300);
+    const hasPanel = await p.evaluate(() => getComputedStyle(document.getElementById('map')).display === 'flex');
+    assert(hasPanel, '剧情线面板未弹出');
+    await p.evaluate(() => {
+      const opts = [...document.querySelectorAll('#map .mopt')];
+      const b = opts.find(o => o.dataset.node === 's03' && o.dataset.k === 'b');
+      b.click();
+    });
+    await sleep(300);
+    await p.click('#jYes');
+    await sleep(400);
+    const st = await p.evaluate(() => window.otDebug());
+    assert(st.node === 's03', `回溯后节点 ${st.node} ≠ s03`);
+    assert(st.cash === 3000, `回溯后现金 ${st.cash} ≠ 3000`);
+    assert((st.history || []).length === 1 && st.history[0].node === 's03', `历史回滚异常 len=${(st.history||[]).length}`);
+    await advance(p, 1); // C1 重选 B 签字
+    await sleep(300);
+    const st2 = await p.evaluate(() => window.otDebug());
+    assert(st2.route === 'B', `重选后路线 ${st2.route} ≠ B`);
+    assert(st2.cash === 3000, `签字路现金 ${st2.cash} ≠ 3000`);
     await ctx.close();
   }
 

@@ -67,10 +67,10 @@ function assert(c,m){ if(!c) fails.push(m); }
   for (let i=0;i<4;i++) await adv(-1);
   m = await p.evaluate(() => {
     const btns = [...document.querySelectorAll('#acts .btn')];
-    return {btns: btns.length, danger: !!document.querySelector('.btn.dangerbtn'), inView: btns.every(b=>{const r=b.getBoundingClientRect();return r.bottom<=window.innerHeight+1})};
+    return {btns: btns.length, sameStyle: btns.every(b=>!b.classList.contains('dangerbtn')), inView: btns.every(b=>{const r=b.getBoundingClientRect();return r.bottom<=window.innerHeight+1})};
   });
   assert(m.btns === 3, `s09 按钮数 ${m.btns} ≠ 3`);
-  assert(m.danger, '死局按钮无 danger 样式');
+  assert(m.sameStyle, '死局按钮仍有特殊样式（应与其它一致）');
   assert(m.inView, '选项按钮越界');
 
   // 路线图
