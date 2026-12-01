@@ -57,17 +57,29 @@ async function advance(p, choiceIdx) {
   await sleep(100);
 }
 
+async function waitGame(p, t = 8000) {
+  await p.waitForFunction(() => !!window.__mg, { timeout: t });
+}
+
+async function finishGame(p, ok) {
+  await p.evaluate(o => window.otFinishGame(o), ok);
+  await sleep(350);
+}
+
 async function playToSettle(p, route) {
   for (let i = 0; i < 2; i++) await advance(p);              // s01 s02
   await advance(p, route[0] === 'A' ? 0 : 1);                 // s03 C1
   await advance(p);                                            // fb
+  await waitGame(p); await finishGame(p, true);                // g1 凉菜
   for (let i = 0; i < 4; i++) await advance(p);               // s05-s08
   await advance(p, route[1] === 'A' ? 0 : 1);                 // s09 C2
   await advance(p);                                            // fb
   for (let i = 0; i < 4; i++) await advance(p);               // s10-s13
   await advance(p, route[2] === 'A' ? 0 : 1);                 // s14 C3
   await advance(p);                                            // fb
-  for (let i = 0; i < 21; i++) await advance(p);              // s15..s35 -> settle
+  for (let i = 0; i < 4; i++) await advance(p);               // s15-s18
+  await waitGame(p); await finishGame(p, true);                // g2 热菜
+  for (let i = 0; i < 17; i++) await advance(p);              // s19..s35 -> settle
   await sleep(700);
 }
 
@@ -140,6 +152,54 @@ async function playToSettle(p, route) {
     await ctx.close();
   }
 
+  /* 拖动上菜：真实拖拽 + 成功流转 */
+  {
+    const { p, ctx } = await newGame(b);
+    for (let i = 0; i < 2; i++) await advance(p);
+    await advance(p, 0);   // C1 当面付钱
+    await advance(p);      // fb -> g1
+    await waitGame(p);
+    const dish = await p.$('.dish:not(.done)');
+    const tgt = await p.$('.mt[data-t="2"]');
+    const db = await dish.boundingBox();
+    const tb = await tgt.boundingBox();
+    await p.mouse.move(db.x + db.width / 2, db.y + db.height / 2);
+    await p.mouse.down();
+    await p.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2, { steps: 8 });
+    await p.mouse.up();
+    await sleep(250);
+    const served = await p.evaluate(() => window.__mg ? window.__mg.served : -1);
+    assert(served === 1, `拖动上菜 served=${served} ≠ 1`);
+    await finishGame(p, true);
+    await sleep(300);
+    const st = await p.evaluate(() => window.otDebug());
+    assert(st.node === 's05', `g1 通过后节点 ${st.node} ≠ s05`);
+    await ctx.close();
+  }
+
+  /* 死局选项 + 回到上一个决定 */
+  {
+    const { p, ctx } = await newGame(b);
+    for (let i = 0; i < 2; i++) await advance(p);
+    await advance(p, 0);   // C1 付800
+    await advance(p);      // fb
+    await waitGame(p); await finishGame(p, true);
+    for (let i = 0; i < 4; i++) await advance(p); // s05-s08
+    await advance(p, 2);   // s09 c 转席 -> 死局
+    await sleep(400);
+    const deadTxt = await p.evaluate(() => document.querySelector('.death') ? document.querySelector('.death').textContent : '');
+    assert(deadTxt.includes('转让'), `死局卡缺失: "${deadTxt.slice(0, 40)}"`);
+    const btns = await p.$$('#acts .btn');
+    await btns[0].click(); // 回到上一个决定
+    await sleep(400);
+    const st = await p.evaluate(() => window.otDebug());
+    assert(st.node === 's09', `恢复节点 ${st.node} ≠ s09`);
+    assert(st.cash === 2200, `恢复现金 ${st.cash} ≠ 2200`);
+    assert(st.route === 'A', `路线记录 "${st.route}" ≠ "A"`);
+    assert(st.flags.menuSign === 0 && st.flags.menuFull === 0, '检查点状态被污染');
+    await ctx.close();
+  }
+
   /* HUD 现金即时反馈 */
   {
     const { p, ctx } = await newGame(b);
@@ -158,7 +218,8 @@ async function playToSettle(p, route) {
     const { p, ctx } = await newGame(b);
     for (let i = 0; i < 2; i++) await advance(p);
     await advance(p, 0); // C1 A
-    await advance(p);    // fb -> s05
+    await advance(p);    // fb -> g1
+    await waitGame(p); await finishGame(p, true); // g1 -> s05
     await p.reload({ waitUntil: 'load' });
     await sleep(500);
     const hasResume = !!(await p.$('#cvResume'));

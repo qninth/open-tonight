@@ -36,7 +36,10 @@ const URLS = [
     await click(-1); // s02
     await click(0);  // C1 当面付钱
     await click(-1); // fb
-    const st = await p.evaluate(() => ({ node: S.node, cash: S.cash, img: (document.querySelector('img')||{}).src ? document.querySelector('img').src.slice(0, 30) : null }));
+    await p.waitForFunction(() => !!window.__mg, { timeout: 8000 });
+    await p.evaluate(() => window.otFinishGame(true));
+    await sleep(400);
+    const st = await p.evaluate(() => ({ node: S.node, cash: S.cash, img: (document.querySelector('#stage img.scene')||{}).src ? document.querySelector('#stage img.scene').src.slice(0, 30) : null }));
     const ok = st.node === 's05' && st.cash === 2200 && errs.length === 0 && st.img;
     if (!ok) bad++;
     console.log(`${ok ? 'PASS' : 'FAIL'} ${u} node=${st.node} cash=${st.cash} img=${st.img} errors=${errs.length ? errs : 0}`);
