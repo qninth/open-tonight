@@ -18,7 +18,7 @@ const srv = http.createServer((req,res)=>{ res.writeHead(200,{'Content-Type':'te
     await p.evaluate((k)=>{ const bs=[...document.querySelectorAll('#acts .btn')]; (k===-1?bs[bs.length-1]:bs[k]).click(); }, i);
     await sleep(150);
   };
-  await adv(-1); await adv(-1); await adv(0); await adv(-1); // s01 s02 C1 fb
+  await adv(-1); await adv(-1); await adv(-1); await adv(0); await adv(-1); await adv(-1); // s00 s01 s02 C1 fb s04x
   await p.waitForFunction(()=>!!window.__mg,{timeout:8000});
   await sleep(400);
   await p.screenshot({path: path.join(ROOT,'tests','s_game.png')});

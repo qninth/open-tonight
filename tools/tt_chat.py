@@ -1,13 +1,18 @@
 # totokens.cc chat caller
 # usage: tt_chat.py <provider_name> <model> <prompt_file> <output_file>
+# 密钥优先级：tools/cheapkey.txt（openai-cheap 分组，降成本）> config.yaml
 import json, subprocess, sys, os, yaml
 
 CFG = r"C:\Users\15\AppData\Local\hermes\config.yaml"
+ROOT = r"C:\Users\15\work\open-tonight"
 prov, model, pf, of = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 cfg = yaml.safe_load(open(CFG, encoding="utf-8"))
 p = next(c for c in cfg["custom_providers"] if c["name"] == prov)
 base = (p.get("base_url") or "https://totokens.cc/v1").rstrip("/")
 key = p["api_key"]
+cheapkey = os.path.join(ROOT, "tools", "cheapkey.txt")
+if prov == "totokens-gpt" and os.path.exists(cheapkey):
+    key = open(cheapkey).read().strip()
 prompt = open(pf, encoding="utf-8").read()
 
 payload = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 6000}

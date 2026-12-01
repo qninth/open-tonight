@@ -3,3 +3,5 @@ assets/_*
 tests/*.png
 _payload.json
 deploy/nginx-eslsim.conf
+tools/imgkey*.txt
+tools/cheapkey.txt

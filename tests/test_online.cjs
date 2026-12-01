@@ -32,10 +32,12 @@ const URLS = [
       }, idx);
       await sleep(300);
     };
+    await click(-1); // s00 身份卡
     await click(-1); // s01
     await click(-1); // s02
     await click(0);  // C1 当面付钱
     await click(-1); // fb
+    await click(-1); // s04x 动机桥
     await p.waitForFunction(() => !!window.__mg, { timeout: 8000 });
     await p.evaluate(() => window.otFinishGame(true));
     await sleep(400);

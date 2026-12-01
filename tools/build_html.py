@@ -16,24 +16,36 @@ for i in (1, 2, 3):
     html = html.replace(token, "data:image/jpeg;base64," + b64)
 
 PORTRAITS = {"P1": "p_zhai", "P2": "p_liu", "P3": "p_tai", "P4": "p_chen", "P5": "p_he"}
-for tok, name in PORTRAITS.items():
-    src = os.path.join(ROOT, "assets", f"{name}_c.jpg")
-    if os.path.exists(src):
-        b64 = base64.b64encode(open(src, "rb").read()).decode()
+PCOLORS = {"P1": (85, 96, 107), "P2": (63, 107, 107), "P3": (156, 107, 30), "P4": (180, 85, 45), "P5": (107, 139, 82)}
+
+def inline_token(html, token, path, color=(201, 161, 90), size=48):
+    """有文件用文件；没有生成纯色占位块，不阻断构建。"""
+    if os.path.exists(path):
+        b64 = base64.b64encode(open(path, "rb").read()).decode()
     else:
-        # 占位：生成纯色块，等立绘落盘后重跑构建自动替换
         from PIL import Image
-        colors = {"P1": (85, 96, 107), "P2": (63, 107, 107), "P3": (156, 107, 30), "P4": (180, 85, 45), "P5": (107, 139, 82)}
         import io
-        im = Image.new("RGB", (48, 48), colors[tok])
+        im = Image.new("RGB", (size, size), color)
         buf = io.BytesIO(); im.save(buf, "JPEG", quality=80)
         b64 = base64.b64encode(buf.getvalue()).decode()
-        print(f"!! placeholder used for {tok} ({name})")
-    token = "{{%s}}" % tok
+        print(f"!! placeholder used for {token}")
     if token not in html:
         print(f"!! token {token} not found in template")
         sys.exit(1)
-    html = html.replace(token, "data:image/jpeg;base64," + b64)
+    return html.replace(token, "data:image/jpeg;base64," + b64)
+
+for tok, name in PORTRAITS.items():
+    html = inline_token(html, "{{%s}}" % tok, os.path.join(ROOT, "assets", f"{name}_c.jpg"),
+                        PCOLORS.get(tok, (201, 161, 90)), 48)
+
+DISHES = {"D1": "d1", "D2": "d2", "D3": "d3", "D4": "d4", "D5": "d5",
+          "D6": "d6", "D7": "d7", "D8": "d8", "D9": "d9"}
+for tok, name in DISHES.items():
+    html = inline_token(html, "{{%s}}" % tok, os.path.join(ROOT, "assets", f"{name}_c.jpg"),
+                        (196, 178, 140), 64)
+
+html = inline_token(html, "{{HERO}}", os.path.join(ROOT, "assets", "hero_c.jpg"),
+                    (232, 224, 205), 320)
 
 if "{{" in html:
     print("!! unresolved tokens remain")

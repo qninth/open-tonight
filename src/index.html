@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- open-tonight v0.5.0 build: template (images inlined by build_html.py) -->
+<!-- open-tonight v0.6.0 build: template (images inlined by build_html.py) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -42,23 +42,27 @@ body{
 @media (max-width:480px){#delta{right:14px;}}
 
 /* stage */
-#stage{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 8px;}
-.scene{width:100%;aspect-ratio:2/3;max-height:46dvh;object-fit:cover;border-radius:14px;
+#stage{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 8px;}
+.scene{width:100%;aspect-ratio:2/3;max-height:33dvh;object-fit:cover;border-radius:12px;
   border:1px solid var(--line);display:block;background:linear-gradient(180deg,#F3EDDF,#EAE0CC);}
+.scene.hero{max-height:52dvh;box-shadow:0 12px 32px rgba(42,38,32,.18);}
 .scene.ph-in{animation:phIn .5s ease;}
 @keyframes phIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 
-.copy{margin-top:14px;}
+.copy{margin-top:10px;}
 .copy .ln{opacity:0;transform:translateY(6px);animation:lnIn .4s ease forwards;}
 @keyframes lnIn{to{opacity:1;transform:none;}}
-.copy .nar{color:var(--ink);margin-bottom:10px;}
-.copy .dlg{margin-bottom:10px;}
-.copy .dlg .who{color:var(--accent);font-weight:700;}
-.copy .quote{color:var(--ink);}
+.copy .nar{color:var(--ink);margin-bottom:8px;font-size:15.5px;}
+.copy .dlg{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;}
+.copy .dlg .av{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:2px solid #E5DCCB;margin-top:4px;}
+.copy .dlg .bub{flex:1 1 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:7px 12px;box-shadow:0 1px 0 rgba(42,38,32,.06);}
+.copy .dlg .bub .who{display:block;font-size:12px;font-weight:800;letter-spacing:1px;margin-bottom:1px;}
+.copy .dlg .bub .quote{display:block;font-size:16px;line-height:1.65;}
 .note{
   background:var(--paper);border:1px dashed #D8C9A8;border-radius:10px;
-  padding:12px 14px;margin:12px 0;font-family:"Kaiti SC",KaiTi,STKaiti,"楷体",serif;
-  color:#6B5B3E;font-size:16px;line-height:1.8;
+  padding:10px 14px;margin:8px 0;font-family:"Kaiti SC",KaiTi,STKaiti,"楷体",serif;
+  color:#6B5B3E;font-size:15px;line-height:1.7;
 }
 .note .nt{font-size:12px;letter-spacing:2px;color:#B49B6C;margin-bottom:4px;font-family:inherit;}
 
@@ -126,21 +130,30 @@ body{
 .mg-fill{height:100%;width:100%;background:#C9A15A;border-radius:3px;}
 .mg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
 .mt{aspect-ratio:1/1;border:1.5px solid var(--line);border-radius:12px;background:var(--card);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;}
+  display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;position:relative;}
 .mt .mt-n{font-size:19px;font-weight:800;}
-.mt .mt-d{font-size:11px;color:var(--muted);line-height:1.2;max-width:100%;overflow:hidden;}
+.mt .mt-d{font-size:10px;color:var(--muted);line-height:1.2;max-width:100%;overflow:hidden;}
+.mt .mt-img{display:none;width:38px;height:38px;border-radius:8px;border:1px solid var(--line);margin-bottom:2px;}
+.mt.served .mt-img{display:block;}
 .mt.served{border-color:#6B8B52;background:#F2F6EA;}
 .mt.served .mt-d{color:#6B8B52;font-weight:700;}
 .mt.wrong{border-color:var(--accent);background:#FBEAE2;animation:shake .3s;}
+.mt.hov{border-color:var(--accent);background:#FDF1E7;transform:scale(1.05);z-index:5;}
 .mt.pop{animation:pop .3s;}
 @keyframes shake{0%,100%{transform:none;}25%{transform:translateX(-3px);}75%{transform:translateX(3px);}}
 @keyframes pop{50%{transform:scale(1.08);}}
-.mg-tray{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;min-height:60px;}
-.dish{border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);padding:8px 10px;
-  font-size:14px;line-height:1.4;touch-action:none;user-select:none;position:relative;cursor:grab;}
-.dish b{display:block;font-size:14px;}
-.dish span{font-size:12px;color:var(--accent);font-weight:700;}
-.dish.lift{box-shadow:0 8px 20px rgba(42,38,32,.25);opacity:.95;cursor:grabbing;}
+@keyframes mgpulse{50%{opacity:.45;}}
+.mg.low .mg-fill{animation:mgpulse .5s infinite;}
+.mg.low .mg-timer{animation:mgpulse .5s infinite;}
+.mg.shake{animation:shake .35s;}
+.mg-tray{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;min-height:56px;}
+.dish{display:flex;align-items:center;gap:8px;border:1.5px solid var(--ink);border-radius:12px;
+  background:var(--paper);padding:6px 10px 6px 6px;touch-action:none;user-select:none;position:relative;cursor:grab;}
+.dish img{width:42px;height:42px;border-radius:8px;border:1px solid var(--line);flex:0 0 42px;background:#EFE7D6;}
+.dish .dc{display:flex;flex-direction:column;line-height:1.35;}
+.dish .dc b{font-size:13.5px;}
+.dish .dc i{font-style:normal;font-size:12px;color:var(--accent);font-weight:700;}
+.dish.lift{box-shadow:0 10px 24px rgba(42,38,32,.28);cursor:grabbing;}
 .dish.sel{outline:3px solid var(--accent);outline-offset:2px;}
 .dish.done{opacity:.45;border-style:dashed;cursor:default;}
 .mg-hint{font-size:12px;color:var(--muted);margin-top:8px;text-align:center;}
@@ -217,6 +230,8 @@ var SAVE_KEY = 'ot_save';
 
 /* 图片（构建脚本会把占位符替换成 base64 内联） */
 var IMG = {1:'{{IMG1}}', 2:'{{IMG2}}', 3:'{{IMG3}}'};
+var HERO = '{{HERO}}';
+var DISH = {D1:'{{D1}}',D2:'{{D2}}',D3:'{{D3}}',D4:'{{D4}}',D5:'{{D5}}',D6:'{{D6}}',D7:'{{D7}}',D8:'{{D8}}',D9:'{{D9}}'};
 
 /* 测试加速：URL 带 ?fast 时按钮立即可点（跳过逐行动画延迟） */
 var FAST = /[?&]fast/.test(location.search);
@@ -276,8 +291,8 @@ var AVATARS = {
 
 /* ---------- 拖动上菜小游戏 ---------- */
 var MG_DEFS = {
-  g1:{title:'先走凉菜', time:20, dishes:[['凉拌藕片',2],['卤味拼盘',5],['盐水花生',9]]},
-  g2:{title:'热菜十二桌', time:18, dishes:[['红烧鱼',1],['四喜丸子',4],['梅菜扣肉',6],['清炒时蔬',8],['八宝饭',10],['酸辣汤',12]]}
+  g1:{title:'先走凉菜', time:20, dishes:[['凉拌藕片',2,'D1'],['卤味拼盘',5,'D2'],['盐水花生',9,'D3']]},
+  g2:{title:'热菜十二桌', time:18, dishes:[['红烧鱼',1,'D4'],['四喜丸子',4,'D5'],['梅菜扣肉',6,'D6'],['清炒时蔬',8,'D7'],['八宝饭',10,'D8'],['酸辣汤',12,'D9']]}
 };
 var gameState = null;
 
@@ -306,18 +321,18 @@ function renderGame(nd){
   var grid = wrap.querySelector('#mgGrid');
   for(var t=1;t<=12;t++){
     var td = document.createElement('div'); td.className='mt'; td.dataset.t=String(t);
-    td.innerHTML = '<span class="mt-n">'+t+'</span><span class="mt-d">·</span>';
+    td.innerHTML = '<span class="mt-n">'+t+'</span><img class="mt-img" alt=""><span class="mt-d">·</span>';
     grid.appendChild(td);
   }
 
-  var g = {def:def, left:def.time*10, served:0, sel:null, timer:null};
+  var g = {def:def, left:def.time*10, served:0, sel:null, timer:null, combo:0, hov:null};
   gameState = g;
   window.__mg = g;
 
   var tray = wrap.querySelector('#mgTray');
-  def.dishes.forEach(function(pair){
-    var card = document.createElement('div'); card.className='dish'; card.dataset.t=String(pair[1]);
-    card.innerHTML = '<b>'+pair[0]+'</b><span>'+pair[1]+' 号桌</span>';
+  def.dishes.forEach(function(d){
+    var card = document.createElement('div'); card.className='dish'; card.dataset.t=String(d[1]); card.dataset.k=d[2];
+    card.innerHTML = '<img src="'+DISH[d[2]]+'" alt=""><span class="dc"><b>'+d[0]+'</b><i>'+d[1]+' 号桌</i></span>';
     tray.appendChild(card);
     bindDrag(card, g);
   });
@@ -334,6 +349,7 @@ function renderGame(nd){
     fill.style.width = (frac*100)+'%';
     fill.style.background = frac<0.3 ? '#B4552D' : '#C9A15A';
     num.textContent = Math.max(0, Math.ceil(g.left/10));
+    wrap.classList.toggle('low', frac<0.3);
     if(g.left<=0){ clearInterval(g.timer); gameFail(); }
   }, 100);
 }
@@ -351,13 +367,19 @@ function bindDrag(card, g){
     if(!card.classList.contains('lift')) return;
     var dx=e.clientX-startX, dy=e.clientY-startY;
     if(Math.abs(dx)>8||Math.abs(dy)>8) moved=true;
-    card.style.transform = 'translate('+dx+'px,'+dy+'px)';
+    card.style.transform = 'translate('+dx+'px,'+dy+'px) scale(1.06) rotate(-2deg)';
     card.style.zIndex = 99;
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var td = el && el.closest ? el.closest('.mt') : null;
+    if(g.hov && g.hov!==td){ g.hov.classList.remove('hov'); }
+    g.hov = null;
+    if(td){ td.classList.add('hov'); g.hov = td; }
   });
   card.addEventListener('pointerup', function(e){
     if(!card.classList.contains('lift')) return;
     card.classList.remove('lift');
     card.style.transform=''; card.style.zIndex='';
+    if(g.hov){ g.hov.classList.remove('hov'); g.hov=null; }
     if(!moved){
       if(g.sel===card){ g.sel=null; card.classList.remove('sel'); }
       else { if(g.sel) g.sel.classList.remove('sel'); g.sel=card; card.classList.add('sel'); }
@@ -367,6 +389,11 @@ function bindDrag(card, g){
     var td = el && el.closest ? el.closest('.mt') : null;
     if(td) serve(card, td, g);
   });
+  card.addEventListener('pointercancel', function(){
+    card.classList.remove('lift');
+    card.style.transform=''; card.style.zIndex='';
+    if(g.hov){ g.hov.classList.remove('hov'); g.hov=null; }
+  });
 }
 
 function serve(card, td, g){
@@ -375,20 +402,27 @@ function serve(card, td, g){
     card.classList.remove('sel');
     card.classList.add('done');
     var name = card.querySelector('b').textContent;
-    card.innerHTML = '✓ <b style="display:inline;opacity:.5;">'+name+'</b>';
+    card.querySelector('i').textContent = '✓ 已上';
     td.classList.add('served','pop');
+    var im = td.querySelector('.mt-img');
+    if(im){ im.src = DISH[card.dataset.k]; }
+    var n = td.querySelector('.mt-n'); if(n) n.style.display='none';
     td.querySelector('.mt-d').textContent = '✓ '+name;
     setTimeout(function(){ td.classList.remove('pop'); }, 320);
     g.served++;
+    g.combo++;
+    if(g.combo>=2){ mgMsg('连端 '+g.combo+' 桌！'); }
     if(g.sel===card) g.sel=null;
     if(g.served >= g.def.dishes.length){
       clearInterval(g.timer);
-      setTimeout(gameSuccess, 420);
+      mgMsg('十二桌，齐了！');
+      setTimeout(gameSuccess, 560);
     }
   } else {
     td.classList.add('wrong');
     setTimeout(function(){ td.classList.remove('wrong'); }, 400);
     g.left = Math.max(0, g.left-30);
+    g.combo = 0;
     mgMsg('客人：等的不是这个！−3 秒');
   }
 }
@@ -404,15 +438,19 @@ function gameSuccess(){
 function gameFail(){
   if(!gameState) return;
   clearInterval(gameState.timer);
+  var wrap = stage.querySelector('.mg');
+  if(wrap){ wrap.classList.add('shake','low'); }
   gameState = null; window.__mg = null;
-  var ov = document.createElement('div'); ov.className='failov';
-  ov.innerHTML = '<div class="failcard"><div class="ft">手抖了</div>'+
-    '<div class="fd">菜凉了，十二桌在等。这一盘，重来。</div>'+
-    '<button class="btn primary" id="fgRetry" type="button">再来一次</button>'+
-    '<button class="btn ghost" id="fgBack" type="button">回到上一个决定</button></div>';
-  document.getElementById('wrap').appendChild(ov);
-  ov.querySelector('#fgRetry').onclick = function(){ ov.remove(); go(S.node); };
-  ov.querySelector('#fgBack').onclick = function(){ ov.remove(); restoreCheckpoint(); };
+  setTimeout(function(){
+    var ov = document.createElement('div'); ov.className='failov';
+    ov.innerHTML = '<div class="failcard"><div class="ft">手抖了</div>'+
+      '<div class="fd">菜凉了，十二桌在等。这一盘，重来。</div>'+
+      '<button class="btn primary" id="fgRetry" type="button">再来一次</button>'+
+      '<button class="btn ghost" id="fgBack" type="button">回到上一个决定</button></div>';
+    document.getElementById('wrap').appendChild(ov);
+    ov.querySelector('#fgRetry').onclick = function(){ ov.remove(); go(S.node); };
+    ov.querySelector('#fgBack').onclick = function(){ ov.remove(); restoreCheckpoint(); };
+  }, 380);
 }
 window.otFinishGame = function(ok){ if(!gameState) return; if(ok) gameSuccess(); else gameFail(); };
 
@@ -475,6 +513,14 @@ function renderMap(){
 var NODES = {
   cover:{img:1, cover:true},
 
+  /* 身份卡：我是谁 */
+  s00:{img:1, lines:[
+    {t:'回春楼，开了三十年。'},
+    {t:'师傅走后三个月：一笔冷柜的债，一份欠了两年的工钱，招牌上落了灰。'},
+    {t:'你是他最后一个徒弟。全套手艺都在你手上——只是还没人见过。'},
+    {t:'今晚，十二桌寿宴。全城都等着看这家店关门。'}
+  ], btn:'接过围裙，开店'},
+
   /* 第一拍：车轮压住围裙 */
   s01:{img:1, lines:[
     {t:'债主把手推车抵在冷柜底下。'},
@@ -501,30 +547,38 @@ var NODES = {
        apply:function(){ S.flags.debtPromise=1; }}
   }},
 
-  s04a:{img:1, next:'g1', lines:[
+  s04a:{img:1, next:'s04x', lines:[
     {t:'到账声响。债主盖下清讫章，章响两下。'},
     {t:'他把推车拽开。轮印还留在围裙上。'}
   ], btn:'继续'},
 
-  s04b:{img:1, next:'g1', lines:[
+  s04b:{img:1, next:'s04x', lines:[
     {t:'债主写好回执，把推车拽开。现金栏停在 3,000。'},
     {sp:'债主', t:'"宴后结，柜留到结账。按章办。"'}
+  ], btn:'继续'},
+
+  /* 动机桥：为什么你来端菜 */
+  s04x:{img:1, next:'g1', lines:[
+    {t:'债主一走，堂屋静了半秒。'},
+    {sp:'老太太', t:'敲了敲碗："先上凉菜！我们边吃边等。"'},
+    {sp:'阿禾', t:'"老板——十、十二桌，我端不过来……"'},
+    {t:'你把围裙往肩上一勒。'}
   ], btn:'继续'},
 
   /* 第二拍：刘顺把十二桌报成自己的 */
   s05:{img:1, lines:[
     {t:'你捡起围裙，搭回肩上——没系。'},
     {t:'刘顺捏着转席单进了门，拇指盖住最下面一栏。'},
-    {sp:'刘顺', t:'"十二桌我都问好了。现在起身，我带路。"'},
+    {sp:'刘顺', t:'"老姐姐，十二桌我都替您问好了。现在起身，我带路。"'},
     {t:'老太太把寿碗一扣，碗底磕在桌上。'},
     {sp:'老太太', t:'"我坐得好好的。"'}
   ], btn:'继续'},
 
   s06:{img:1, lines:[
     {t:'刘顺把缺货单拍在寿字底下。'},
-    {sp:'刘顺', t:'"鱼、肘子、虾，一样没到。老太太过八十，你打算端三盆白饭？"'},
+    {sp:'刘顺', t:'"小老板，鱼、肘子、虾，一样没到。老太太八十整寿，你就上三盆白饭？"'},
     {t:'老太太把寿碗翻过来，压住刘顺摊开的转席单。'},
-    {sp:'老太太', t:'"寿宴是我的。席，我自己坐。"'}
+    {sp:'老太太', t:'"给我办的寿，我坐哪桌还得你安排？"'}
   ], btn:'继续'},
 
   s07:{img:1, lines:[
@@ -535,7 +589,7 @@ var NODES = {
 
   s08:{img:1, lines:[
     {t:'刘顺当着十二桌摊开转席单，拇指还是盖着最下面一栏。'},
-    {sp:'刘顺', t:'"福满楼给你们留着呢。现在起身，我带路。"'},
+    {sp:'刘顺', t:'"福满楼的席给你们留着呢。现在起身，我带路。"'},
     {t:'老太太把手按在桌沿："我坐得好好的。"'}
   ], btn:'继续'},
 
@@ -545,7 +599,7 @@ var NODES = {
     {sp:'阿禾', t:'"都、都能出十二桌。老板——你定。"'}
   ], choice:{
     a:{label:'加价补货，照原菜单上。', sub:'现金 −700 · 补齐鱼、肘子、虾', fb:'s09a',
-       apply:function(){ pay(700,'急送补货','老太太「鱼还有？我这桌坐着。」'); S.flags.menuFull=1; }},
+       apply:function(){ pay(700,'急送补货','老太太「鱼还有就行，我这桌等着。」'); S.flags.menuFull=1; }},
     b:{label:'换三道招牌菜。', sub:'现金 −400 · 酱肉、脆藕、酒酿圆子', fb:'s09b',
        apply:function(){ pay(400,'三道招牌','老太太「这锅，咱这桌先留一盘。」'); S.flags.menuSign=1; }},
     c:{label:'把十二桌转给福满楼，收九百六。', sub:'刘顺笑着递过转席单 · 现在 +960 元', fb:'dead1', danger:1,
@@ -556,7 +610,7 @@ var NODES = {
 
   s09a:{img:1, next:'s10', lines:[
     {t:'到账声响。阿禾撕下急送联："东西齐了，开火！"'},
-    {t:'老太太远远看了一眼："鱼还有？我这桌坐着。"'}
+    {t:'老太太远远看了一眼："鱼还有就行，我这桌等着。"'}
   ], btn:'继续'},
 
   s09b:{img:1, next:'s10', lines:[
@@ -566,7 +620,7 @@ var NODES = {
 
   s10:{img:2, lines:[
     {t:'菜单页角掀开，寿汤那行被圈了两道。'},
-    {t:'老太太朝厨房扬声："三十年前那碗菊花豆腐——你师傅的手艺，还在不在？"'},
+    {t:'老太太朝厨房扬声："三十年前那碗菊花豆腐——你师傅的手艺，还留着没？"'},
     {t:'你拉开冷柜，取出一板嫩豆腐。'}
   ], btn:'继续'},
 
@@ -574,7 +628,7 @@ var NODES = {
   s11:{img:1, lines:[
     {t:'阿禾一手端两盘，鞋跟勾住空凳。汤泼在托盘里。'},
     {t:'老太太把寿碗一顿。'},
-    {sp:'老太太', t:'"端盘子都端不稳。这家店，还剩几个活人干活？"'}
+    {sp:'老太太', t:'"哎哟，端个盘子都端不稳。这店，还能开下去吗？"'}
   ], btn:'继续'},
 
   s12:{img:1, lines:[
@@ -587,7 +641,7 @@ var NODES = {
   s13:{img:1, lines:[
     {t:'最早到的那桌，把根联立在桌上："我们从五点，等到现在。"'},
     {t:'老太太把十二张桌牌往桌边一推。'},
-    {sp:'老太太', t:'"柜子的账有人认。我们这十二桌，谁认？"'},
+    {sp:'老太太', t:'"钱有人认。我们十二桌的菜呢？谁认？"'},
     {t:'她扶着快掉下去的桌牌，看着你。'}
   ], btn:'继续'},
 
@@ -619,7 +673,7 @@ var NODES = {
     ];
     return [
       {t:'陈姐收好工资条，从店门离开。'},
-      {sp:'刘顺', t:'"等到几点？"'},
+      {sp:'刘顺', t:'"等到几点？大娘的寿，可等不起哟。"'},
       {sp:'老太太', t:'"等到他上菜。你不等，可以先走。"'}
     ];
   }, btn:'继续'},
@@ -661,6 +715,18 @@ var NODES = {
 
   g2:{game:'g2', next:'s19'},
 
+  /* 动机桥：热菜冲刺（ORDER 里排在 s18 之后、g2 之前） */
+  s18b:{img:2, next:'g2', linesFn:function(){
+    if(S.flags.backpay) return [
+      {sp:'陈姐', t:'拍了两下铲子："热菜堵在出菜口了。老板，你来端，我喊桌号。"'},
+      {t:'你把袖口一挽。'}
+    ];
+    return [
+      {sp:'阿禾', t:'"出菜口堆、堆满了——老板，你来端，我喊桌号！"'},
+      {t:'你把袖口一挽。'}
+    ];
+  }, btn:'继续'},
+
   /* 第五拍：把砧板底下的头名翻出来 */
   s21:{img:1, lines:[
     {t:'刘顺用指尖推了推老太太面前的空汤碗。'},
@@ -680,7 +746,7 @@ var NODES = {
     {t:'漏勺悬在半空。你托着豆腐，贴近碗沿。'}
   ], btn:'继续'},
 
-  s24:{img:1, lines:[
+  s24:{img:0, hero:true, lines:[
     {t:'清汤一冲，方豆腐散成一朵白菊。满堂筷子悬在半空。'},
     {t:'邻桌齐齐吸气。刘顺的手指停在转席单上。'},
     {t:'你把县报摊开——三十年的头名，照片上是年轻时的师傅。'},
@@ -690,7 +756,7 @@ var NODES = {
   s25:{img:1, lines:[
     {t:'老太太把碗往自己跟前一拢。'},
     {sp:'老太太', t:'"三十年了。这口，我认。"'},
-    {t:'她把勺子放下，看向刘顺："你数吧。碎渣呢？"'},
+    {t:'她把勺子一放，看向刘顺："你倒是数啊，碎渣在哪儿呢？"'},
     {t:'满堂没人说话。刘顺猛地抖开转席单。'}
   ], btn:'继续'},
 
@@ -709,7 +775,7 @@ var NODES = {
   s27:{img:1, lines:[
     {t:'老太太把自己的订席单贴到转席单旁。'},
     {t:'真签名旁洇着月牙形墨团；转席单上，连那弯月牙都是印刷的网点。'},
-    {sp:'老太太', t:'"谁敢让我挪桌，先拿我的签字来。刘顺，你敢再说一遍，我签了什么？"'}
+    {sp:'老太太', t:'"想让我挪桌？把我签的字拿来。你敢再说一遍，我签了什么？"'}
   ], btn:'继续'},
 
   s28:{img:1, lines:[
@@ -718,8 +784,9 @@ var NODES = {
   ], btn:'继续'},
 
   s29:{img:1, lines:[
-    {t:'刘顺伸手抽单。老太太拿寿碗压住纸角——拇指一缩，底栏露了出来。'},
-    {sp:'老太太', t:'"转席介绍费，每桌八十。"'},
+    {t:'刘顺伸手抽单，拇指一缩——底栏露了出来。老太太拿寿碗压住纸角。'},
+    {sp:'老太太', t:'"哎哟，这栏写的什么？我给大伙念念——"'},
+    {sp:'老太太', t:'"转席介绍费，一桌八十。"'},
     {sp:'老太太', t:'"十二桌。"'},
     {sp:'老太太', t:'"九百六。"'},
     {t:'全场倒吸一口气。刘顺抽单的手绷直，纸角绷直，碗纹丝不动。'}
@@ -734,7 +801,7 @@ var NODES = {
   /* 第七拍：钱一笔笔过，门再开一次 */
   s31:{img:1, onEnter:function(){ gain(4800,'十二桌寿宴到账','阿禾「十、十二桌，齐！」'); }, lines:[
     {t:'老太太把订席单翻过来，指尖点住合计栏。'},
-    {sp:'老太太', t:'"十二桌的钱，现在给人家结。"'},
+    {sp:'老太太', t:'"结账。十二桌的钱，给人家结清楚——娃忙一晚上了。"'},
     {t:'你掏出收款码。手机一亮，到账声响，现金跳 +4,800。'},
     {sp:'阿禾', t:'"十、十二桌，齐！"'}
   ], btn:'继续'},
@@ -821,17 +888,17 @@ function lineHtml(l, i){
   d.style.animationDelay = (i*0.12)+'s';
   if(l.sp){
     var av = AVATARS[l.sp];
+    var bub = document.createElement('div'); bub.className='bub';
+    var who = document.createElement('span'); who.className='who';
+    if(av){ who.style.color = av.color; }
+    who.textContent = l.sp;
+    var txt = document.createElement('span'); txt.className='quote'; txt.textContent = l.t;
+    bub.appendChild(who); bub.appendChild(txt);
     if(av){
       var avEl = document.createElement('img'); avEl.className='av'; avEl.src=av.img; avEl.alt='';
       d.appendChild(avEl);
-      var w = document.createElement('span'); w.className='who'; w.style.color=av.color; w.textContent = l.sp+'：';
-      d.appendChild(w);
-    } else {
-      var w2 = document.createElement('span'); w2.className='who'; w2.textContent = l.sp+'：';
-      d.appendChild(w2);
     }
-    var q = document.createElement('span'); q.className='quote'; q.textContent = l.t;
-    d.appendChild(q);
+    d.appendChild(bub);
   } else {
     d.textContent = l.t;
   }
@@ -854,7 +921,12 @@ function render(){
   if(nd.death){ renderDeath(nd); return; }
 
   stage.innerHTML = '';
-  if(nd.img && nd.img !== curImg){
+  if(nd.hero){
+    var ihm = document.createElement('img');
+    ihm.className = 'scene hero ph-in'; ihm.alt = '开花';
+    ihm.src = HERO;
+    stage.appendChild(ihm);
+  } else if(nd.img && nd.img !== curImg){
     curImg = nd.img;
     var im = document.createElement('img');
     im.className = 'scene ph-in'; im.alt = '场景';
@@ -914,8 +986,8 @@ function render(){
   stage.scrollTop = 0;
 }
 
-var ORDER = ['s01','s02','s03','s04a','s04b','g1','s05','s06','s07','s08','s09','s09a','s09b',
-             's10','s11','s12','s13','s14','s14a','s14b','s15','s16','s17','s18','g2','s19',
+var ORDER = ['s00','s01','s02','s03','s04a','s04b','s04x','g1','s05','s06','s07','s08','s09','s09a','s09b',
+             's10','s11','s12','s13','s14','s14a','s14b','s15','s16','s17','s18','s18b','g2','s19',
              's21','s22','s23','s24','s25','s25b','s26','s27','s28','s29','s30','s31','s32','s33','s34','s35','settle','b10'];
 
 function nextOf(id){
@@ -951,7 +1023,7 @@ function renderCover(){
   document.getElementById('cvStart').onclick = function(){
     cov.style.display='none';
     resetState();
-    go('s01');
+    go('s00');
   };
   document.getElementById('cvMap').onclick = function(){ renderMap(); };
   if(resumable){

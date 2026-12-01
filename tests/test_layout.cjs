@@ -30,7 +30,7 @@ function assert(c,m){ if(!c) fails.push(m); }
     await sleep(150);
   };
   await p.click('#cvStart'); await sleep(300);
-  await adv(-1); await adv(-1);
+  await adv(-1); await adv(-1); await adv(-1);
   // 立绘加载检查（s02 有 债主 发言）
   m = await p.evaluate(() => {
     const avs = [...document.querySelectorAll('.copy .dlg .av')];
@@ -38,7 +38,7 @@ function assert(c,m){ if(!c) fails.push(m); }
   });
   assert(m.count >= 1, 's02 未渲染立绘'); assert(m.ok, '立绘加载失败');
 
-  await adv(0); await adv(-1); // C1 fb
+  await adv(0); await adv(-1); await adv(-1); // C1 fb s04x
   // 小游戏
   await p.waitForFunction(()=>!!window.__mg,{timeout:8000}); await sleep(400);
   m = await p.evaluate(() => {

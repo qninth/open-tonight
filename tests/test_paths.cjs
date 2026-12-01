@@ -67,9 +67,10 @@ async function finishGame(p, ok) {
 }
 
 async function playToSettle(p, route) {
-  for (let i = 0; i < 2; i++) await advance(p);              // s01 s02
+  for (let i = 0; i < 3; i++) await advance(p);              // s00 s01 s02
   await advance(p, route[0] === 'A' ? 0 : 1);                 // s03 C1
   await advance(p);                                            // fb
+  await advance(p);                                            // s04x 动机桥
   await waitGame(p); await finishGame(p, true);                // g1 凉菜
   for (let i = 0; i < 4; i++) await advance(p);               // s05-s08
   await advance(p, route[1] === 'A' ? 0 : 1);                 // s09 C2
@@ -77,7 +78,7 @@ async function playToSettle(p, route) {
   for (let i = 0; i < 4; i++) await advance(p);               // s10-s13
   await advance(p, route[2] === 'A' ? 0 : 1);                 // s14 C3
   await advance(p);                                            // fb
-  for (let i = 0; i < 4; i++) await advance(p);               // s15-s18
+  for (let i = 0; i < 5; i++) await advance(p);               // s15-s18 + s18b
   await waitGame(p); await finishGame(p, true);                // g2 热菜
   for (let i = 0; i < 17; i++) await advance(p);              // s19..s35 -> settle
   await sleep(700);
@@ -155,9 +156,10 @@ async function playToSettle(p, route) {
   /* 拖动上菜：真实拖拽 + 成功流转 */
   {
     const { p, ctx } = await newGame(b);
-    for (let i = 0; i < 2; i++) await advance(p);
+    for (let i = 0; i < 3; i++) await advance(p);
     await advance(p, 0);   // C1 当面付钱
-    await advance(p);      // fb -> g1
+    await advance(p);      // fb
+    await advance(p);      // s04x 动机桥
     await waitGame(p);
     const dish = await p.$('.dish:not(.done)');
     const tgt = await p.$('.mt[data-t="2"]');
@@ -180,9 +182,10 @@ async function playToSettle(p, route) {
   /* 死局选项 + 回到上一个决定 */
   {
     const { p, ctx } = await newGame(b);
-    for (let i = 0; i < 2; i++) await advance(p);
+    for (let i = 0; i < 3; i++) await advance(p);
     await advance(p, 0);   // C1 付800
     await advance(p);      // fb
+    await advance(p);      // s04x
     await waitGame(p); await finishGame(p, true);
     for (let i = 0; i < 4; i++) await advance(p); // s05-s08
     await advance(p, 2);   // s09 c 转席 -> 死局
@@ -203,7 +206,7 @@ async function playToSettle(p, route) {
   /* HUD 现金即时反馈 */
   {
     const { p, ctx } = await newGame(b);
-    for (let i = 0; i < 2; i++) await advance(p);
+    for (let i = 0; i < 3; i++) await advance(p);
     await advance(p, 0); // 当面付钱
     await sleep(300);
     const hud = await p.$eval('#hCash', el => el.textContent);
@@ -216,9 +219,10 @@ async function playToSettle(p, route) {
   /* 存档恢复：玩到 s05，刷新，继续这一晚 */
   {
     const { p, ctx } = await newGame(b);
-    for (let i = 0; i < 2; i++) await advance(p);
+    for (let i = 0; i < 3; i++) await advance(p);
     await advance(p, 0); // C1 A
-    await advance(p);    // fb -> g1
+    await advance(p);    // fb
+    await advance(p);    // s04x -> g1
     await waitGame(p); await finishGame(p, true); // g1 -> s05
     await p.reload({ waitUntil: 'load' });
     await sleep(500);
