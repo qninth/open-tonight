@@ -2,3 +2,4 @@ assets/*.png
 assets/_*
 tests/*.png
 _payload.json
+deploy/nginx-eslsim.conf
