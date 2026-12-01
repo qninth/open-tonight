@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- open-tonight v0.2.1 build: template (images inlined by build_html.py) -->
+<!-- open-tonight v0.3.1 build: template (images inlined by build_html.py) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -135,7 +135,7 @@ body{
 </div>
 
 <script>
-/* ============ open-tonight v0.1.0 · 《这家店今晚不关门》第一夜《十二桌》 ============ */
+/* ============ open-tonight v0.3.0 · 《这家店今晚不关门》回春楼第一夜《十二桌》 ============ */
 /* reset-hook: URL 带 ?reset / #reset 访问一次即清档 */
 (function(){
   try{
@@ -151,15 +151,19 @@ var SAVE_KEY = 'ot_save';
 /* 图片（构建脚本会把占位符替换成 base64 内联） */
 var IMG = {1:'{{IMG1}}', 2:'{{IMG2}}', 3:'{{IMG3}}'};
 
+/* 测试加速：URL 带 ?fast 时按钮立即可点（跳过逐行动画延迟） */
+var FAST = /[?&]fast/.test(location.search);
+
 var S = {
   cash: 3000, helpers: 2, rep: 0,
   flags: {coolerPaid:0, debtPromise:0, menuFull:0, menuSign:0, backpay:0, refund:0},
-  ledger: [{a:3000, t:'期初现金', e:'这就是今晚开门时，账上全部家底。'}],
+  ledger: [{a:3000, t:'开门余额', e:'「十二桌，一个都没退。」'}],
+  entered: {},
   node: 'cover'
 };
 
 /* ---------- 事实与账本 ---------- */
-function pay(n, t, e){ S.cash -= n; S.ledger.push({a:-n, t:t, e:e}); toastCash(-n); }
+function pay(n, t, e, silent){ S.cash -= n; S.ledger.push({a:-n, t:t, e:e}); if(!silent) toastCash(-n); }
 function gain(n, t, e){ S.cash += n; S.ledger.push({a:n, t:t, e:e}); toastCash(+n); }
 function toastCash(d){
   var el = document.getElementById('delta');
@@ -167,6 +171,18 @@ function toastCash(d){
   el.className = 'show ' + (d>0?'pos':'neg');
   clearTimeout(el._t);
   el._t = setTimeout(function(){ el.className = ''; }, 2600);
+}
+/* 分笔跳动（纯视觉）：现金已一次性扣完，屏上分 n 次逐笔跳 */
+function tickCash(n, amt){
+  var el = document.getElementById('hCash');
+  var start = S.cash + n * amt;
+  var i = 0;
+  var t = setInterval(function(){
+    i++;
+    el.textContent = fmt(start - i * amt);
+    toastCash(-amt);
+    if(i >= n){ clearInterval(t); el.textContent = fmt(S.cash); }
+  }, 300);
 }
 function fmt(n){ return n.toLocaleString('zh-CN'); }
 
@@ -178,156 +194,314 @@ function repTier(){
   return {name:'今晚开起来了', d:'菜没全做好，十二桌照样散了席。账本上的事，明天还得接着办。'};
 }
 function staffNames(){
-  if(S.flags.backpay) return {n:3, names:'老板、伙计、前领班', note:'前领班答应次日介绍一名帮工。'};
-  return {n:2, names:'老板、伙计', note:''};
+  if(S.flags.backpay) return {n:3, names:'老板、阿禾、陈姐', note:'陈姐明早五点半到岗。'};
+  return {n:2, names:'老板、阿禾', note:''};
 }
 
-/* ---------- 节拍数据 ---------- */
+/* ---------- 节拍数据（Sol v0.3 剧本） ---------- */
 var NODES = {
   cover:{img:1, cover:true},
 
-  b1:{img:1, lines:[
+  /* 第一拍：车轮压住围裙 */
+  s01:{img:1, lines:[
     {t:'债主把手推车抵在冷柜底下。'},
     {t:'"八百，柜子给你留到明天。要不我现在拉走。"'},
     {t:'伙计掀开门帘，压低声音："老板，寿宴主家到了。十二桌，一个都没退。"'},
-    {t:'你点开余额。3,000 元。'},
-    {t:'债主从兜里摸出一张封条，拍在柜门上。'},
-    {sp:'债主', t:'"现在给个准话。"'}
+    {t:'你点开余额。3,000 元。'}
+  ], btn:'继续'},
+
+  s02:{img:1, lines:[
+    {t:'债主拽下柜把上挂着的围裙。推车碾过去，白布上两道黑印。'},
+    {sp:'债主', t:'"十二桌？来，都看看。你们老板，连口冷柜都留不住。"'},
+    {t:'街坊田婶举起手机："老街群问开不开席，我给他们看。"'}
+  ], btn:'继续'},
+
+  s03:{img:1, lines:[
+    {t:'债主把笔，扔到轮印上。'},
+    {sp:'债主', t:'"你蹲下捡啊。客人都等着看你怎么当老板。"'}
   ], choice:{
-    a:{label:'付 800 元，冷柜留到明天。', sub:'现金 −800', fb:'b1fa',
-       apply:function(){ pay(800,'冷柜宽限','你当场付钱，揭了封条。冷柜留下了。'); S.flags.coolerPaid=1; }},
-    b:{label:'签下字，散席后还 1,000 元。', sub:'先记账，今晚必须还', fb:'b1fb',
+    a:{label:'当面付钱，留柜。', sub:'现金 −800 · 余额 2,200', fb:'s04a',
+       apply:function(){ pay(800,'冷柜留店','田婶「八百清讫，拍得清。」'); S.flags.coolerPaid=1; }},
+    b:{label:'签字留柜，宴后结清。', sub:'现在 0 · 宴后现金 −1,000', fb:'s04b',
        apply:function(){ S.flags.debtPromise=1; }}
   }},
 
-  b1fa:{img:1, next:'b1x', lines:[
-    {t:'债主收下钱，手推车从冷柜边挪开。'},
-    {t:'你揭下封条，折进口袋。冷柜的灯，还亮着。'}
+  s04a:{img:1, next:'s05', lines:[
+    {t:'到账声响。债主盖下清讫章，把推车拽开。'},
+    {sp:'田婶', t:'把镜头压到收据上："两千二我拍不着。八百清讫，拍得清。"'}
   ], btn:'继续'},
 
-  b1fb:{img:1, next:'b1x', lines:[
-    {t:'债主把欠条的复写联夹进账本，推车离开冷柜。'},
-    {t:'封条还贴着——散席还清，今晚揭。'},
-    {note:'账页上多了一行：散席还债 1,000 元。'}
+  s04b:{img:1, next:'s05', lines:[
+    {t:'债主签了回执，把推车拽开。现金栏停在 3,000。'},
+    {sp:'田婶', t:'照着回执念："宴后才收。车先退出去，我录着呢。"'}
   ], btn:'继续'},
 
-  b1x:{img:1, next:'b2', lines:[
-    {t:'门口进来一个人——供货商的业务员，刘顺。'},
-    {t:'他把一张填好的单子，递到主家面前。'},
-    {sp:'刘顺', t:'"十二桌我都问好了。您签个字，就能挪去顺发楼。"'},
-    {sp:'主家', t:'"怎么突然要换地方？"'},
-    {t:'刘顺看了你一眼。'},
-    {sp:'刘顺', t:'"您问他。鱼和肘子，这家店自己退的货。"'}
+  /* 第二拍：刘顺把十二桌报成自己的 */
+  s05:{img:1, lines:[
+    {t:'你捡起围裙。'},
+    {t:'主家赵敏把订席单摊开，红框圈着一栏：「转席须主家另签」。'},
+    {sp:'赵敏', t:'"我妈过八十。谁敢让她挪桌，先拿我的签字来。"'},
+    {t:'刘顺捏着一张纸，进了门。'}
   ], btn:'继续'},
 
-  b2:{img:1, lines:[
-    {t:'你点开手机里的采购单，递过去。'},
-    {note:'订单 0731 ｜ 撤单发起方：供货仓 ｜ 昨天 17:42', nt:'仓库回执'},
-    {t:'主家亲手点开记录，核了店名、菜目、订单号。'},
-    {t:'她把转席单的笔帽扣上，单子压在桌角。'},
-    {sp:'主家', t:'"这单我先不签。菜上不上得来，我等着看。"'}
+  s06:{img:1, lines:[
+    {t:'刘顺把缺货单拍在寿字底下。'},
+    {sp:'刘顺', t:'"鱼、肘子、虾，一样没到。老太太过八十，你打算端三盆白饭？"'},
+    {t:'表舅把寿碗往桌上一扣。'}
   ], btn:'继续'},
 
-  b3:{img:1, lines:[
-    {sp:'伙计', t:'"原菜单能补齐，得加钱。换菜的话，库房还有老店那几样。"'},
-    {sp:'主家', t:'"你定。菜别糊弄人。"'},
-    {t:'刘顺靠在门边，等着收那张转席单。'}
+  s07:{img:1, lines:[
+    {t:'老冯从门边的夹板上，取下一张早上司机留下的派货联。'},
+    {sp:'老冯', t:'"同一批货。原送回春楼，改送福满楼。你看谁签的。"'},
+    {note:'改派栏里，签着：刘顺', nt:'派货联'}
+  ], btn:'继续'},
+
+  s08:{img:1, lines:[
+    {t:'刘顺当着十二桌摊开转席单，拇指盖住最下面一栏。'},
+    {sp:'刘顺', t:'"福满楼给你们留着呢。现在起身，我带路。"'},
+    {t:'赵敏把寿星的椅子按住。'}
+  ], btn:'继续'},
+
+  s09:{img:1, lines:[
+    {t:'伙计阿禾把两张单夹在出菜口。'},
+    {note:'西街铺急送报价 700 ｜ 老冯三道招牌备货 400', nt:'两张单'},
+    {sp:'老冯', t:'"都能出十二桌。你定，我开火。"'}
   ], choice:{
-    a:{label:'加价补货，照原菜单开席。', sub:'现金 −700', fb:'b3fa',
-       apply:function(){ pay(700,'原菜单补货','原菜单一桌没缺。转席单，没签成。'); S.flags.menuFull=1; }},
-    b:{label:'换成三道老店招牌菜，当面说明。', sub:'现金 −400', fb:'b3fb',
-       apply:function(){ pay(400,'招牌菜备料','三道老菜端上桌，成了今晚的招牌。'); S.flags.menuSign=1; }}
+    a:{label:'加价补货，照原菜单上。', sub:'现金 −700 · 补齐鱼、肘子、虾', fb:'s09a',
+       apply:function(){ pay(700,'急送补货','表舅「鱼还有？我这桌坐着。」'); S.flags.menuFull=1; }},
+    b:{label:'换三道招牌菜。', sub:'现金 −400 · 酱肉、脆藕、酒酿圆子', fb:'s09b',
+       apply:function(){ pay(400,'三道招牌','主家女儿「这锅留给咱们桌一盘。」'); S.flags.menuSign=1; }}
   }},
 
-  b3fa:{img:1, next:'b4', lines:[
-    {t:'送货的三轮车停在门口，鱼箱和肘子箱抬进后厨。'},
-    {sp:'伙计', t:'"东西齐了，开火！"'},
-    {t:'刘顺退到门边，没走。'}
+  s09a:{img:1, next:'s10', lines:[
+    {t:'到账声响。阿禾撕下西街铺急送联，举给掀帘看热闹的表舅。'},
+    {sp:'表舅', t:'把扣着的寿碗翻回来："鱼还有？我这桌坐着。"'}
   ], btn:'继续'},
 
-  b3fb:{img:1, next:'b4', lines:[
-    {t:'新菜单贴上墙。主家看完，划掉了撤单纸。'},
-    {sp:'主家', t:'"就按老店的上。十二桌都开席。"'},
-    {t:'刘顺退到门边，没走。'}
+  s09b:{img:1, next:'s10', lines:[
+    {t:'赵敏在换菜单上签字。到账声响，阿禾夹好收讫联。'},
+    {sp:'赵敏的女儿', t:'闻见掀盖的酱肉："妈，这锅留给咱们桌一盘。"'}
   ], btn:'继续'},
 
-  b4:{img:2, lines:[
-    {sp:'厨师', t:'"十二桌齐了！先走凉菜，热菜跟上。"'},
-    {sp:'伙计', t:'"堂屋坐满了，老板，开席！"'},
-    {t:'第一轮菜端过门帘，十二张桌子都有菜上桌。'},
-    {sp:'伙计', t:'"十二桌第一轮都接上了，没人退席。"'},
-    {t:'席间有位客人举着空饭盒，问："打包，能在盒盖上写出锅时间吗？"'},
-    {t:'你在盒盖写下出锅时间，把盒子递回给他。'}
+  s10:{img:2, lines:[
+    {t:'老冯掀开菜单页角，指着两张菜单都有的寿汤。'},
+    {sp:'老冯', t:'"头三道有了。老太太点名要这碗——你接得住？"'},
+    {t:'你拉开冷柜，取出一板嫩豆腐。'}
   ], btn:'继续'},
 
-  b5:{img:2, lines:[
-    {sp:'伙计', t:'"主菜糊了，补一锅赶不上。"'},
-    {sp:'厨师', t:'"下一锅来得及。十二桌一齐催，就来不及。"'},
-    {t:'前领班进门，伸手去摘门后挂着的围裙。'},
-    {t:'围裙口袋里掉出一张工资条：欠 600。背面，写着老店的十二桌桌序。'},
-    {sp:'主家', t:'在堂屋喊："主菜还上不上？"'}
+  /* 第三拍：十二桌都听见她讨工钱 */
+  s11:{img:1, lines:[
+    {t:'阿禾一手端两盘，鞋跟勾住空凳。汤泼在托盘里。'},
+    {sp:'表舅', t:'用筷子敲碗："端盘子都端不稳。你们店还剩几个活人干活？"'}
   ], btn:'继续'},
 
-  b6:{img:2, lines:[
-    {sp:'前领班', t:'"六百结清，我就接前厅。"'},
-    {sp:'伙计', t:'"我一个人顾不过来十二桌。"'}
+  s12:{img:1, lines:[
+    {t:'前领班陈姐接住托盘，把一张欠薪联摊到表舅碗边。'},
+    {sp:'陈姐', t:'"他跑了十趟。你敲什么？"'},
+    {note:'欠 600 ｜ 经手：前任老板 ｜ 落款早于你接店', nt:'欠薪联'},
+    {t:'她把欠薪联转向你。'}
+  ], btn:'继续'},
+
+  s13:{img:1, lines:[
+    {t:'最早到的那桌，把根联立在桌上："我们从五点，等到现在。"'},
+    {t:'表舅把十二张桌牌往桌边一推。'},
+    {sp:'表舅', t:'"柜子的账有人认。酒晾成温的，菜还没齐——我们这十二桌，谁认？"'},
+    {t:'赵敏扶住快掉下去的桌牌。'}
+  ], btn:'继续'},
+
+  s14:{img:1, lines:[
+    {t:'你扶正十二张桌牌，把欠薪联压平。'},
+    {sp:'你', t:'"都听见了。我现在认一笔。"'}
   ], choice:{
-    a:{label:'结清 600 元欠薪，请她接前厅。', sub:'现金 −600 · 人手 +1', fb:'b6fa',
-       apply:function(){ pay(600,'欠薪结清','她接过围裙，十二桌有了排菜的人。'); S.flags.backpay=1; S.helpers=3; }},
-    b:{label:'自己去前厅认账，每桌退 30 元。', sub:'现金 −360 · 十二桌各退 30', fb:'b6fb',
-       apply:function(){ pay(360,'十二桌退款','你逐桌认账，主家看在眼里。'); S.flags.refund=1; }}
+    a:{label:'给陈姐结清欠薪。', sub:'现金 −600 · 人手：陈姐归队', fb:'s14a',
+       apply:function(){ pay(600,'陈姐欠薪','陈姐「这笔平了。托盘给我。」'); S.flags.backpay=1; S.helpers=3; }},
+    b:{label:'向十二桌赔等席钱。', sub:'每桌退 30 · 现金 −360 · 口碑：十二桌作证', fb:'s14b',
+       apply:function(){ pay(360,'等席退款','末桌客人「连门口这桌也有。」', 1); S.flags.refund=1; tickCash(12, 30); }}
   }},
 
-  b6fa:{img:2, next:'b7', lines:[
-    {t:'到账的提示音响起。她看了一眼，把围裙系上。'},
-    {sp:'前领班', t:'"账清了。报桌次——能重新做的，还有多少？"'}
+  s14a:{img:1, next:'s15', lines:[
+    {t:'到账声响。陈姐签了结清，把欠薪联举给阿禾看。'},
+    {sp:'陈姐', t:'"这笔平了。托盘给我，你坐下把手擦干。"'}
   ], btn:'继续'},
 
-  b6fb:{img:2, next:'b7', lines:[
-    {t:'你把退款单递到主家面前。主家数过三百六十元，收进衣袋。'},
-    {sp:'主家', t:'"你当面认账，这桌我继续吃。"'},
-    {t:'堂屋里，筷子又响起来。'}
+  s14b:{img:1, next:'s15', lines:[
+    {t:'十二声短促的到账音。末桌客人把第十二张退款根联，按到桌牌下。'},
+    {sp:'末桌客人', t:'"连门口这桌也有。田婶，给我们也拍进去。"'}
   ], btn:'继续'},
 
-  b7:{img:2, linesFn:function(){
+  s15:{img:1, linesFn:function(){
     if(S.flags.backpay) return [
-      {t:'她照着工资条背面的桌序排菜。'},
-      {sp:'前领班', t:'"一到四桌先上热菜，别挤在门口！"'},
-      {t:'十二桌的热菜，一批接一批过门帘。'}
+      {t:'陈姐把托盘往出菜口一架。'},
+      {sp:'陈姐', t:'"热菜走右边。阿禾，抬头，桌号喊给我。"'},
+      {sp:'刘顺', t:'"会端盘子了？菜呢？"'}
     ];
     return [
-      {sp:'你', t:'"主菜出了岔子，每桌退三十。后面的菜我盯着上。"'},
-      {t:'你端着补上的菜逐桌送进去，退款单留在账本边。'}
+      {t:'陈姐收好欠薪联，持联从店门离开。'},
+      {t:'表舅把第六桌的根联往田婶镜头前一递。'},
+      {sp:'表舅', t:'"三十，我收了。菜我也等。"'},
+      {sp:'刘顺', t:'"等到几点？"'}
     ];
   }, btn:'继续'},
 
-  b8:{img:3, lines:[
-    {t:'最后一桌的热菜落桌。刘顺从门边走过来，朝桌角伸手。'},
-    {t:'主家把转席单掉了个头——空白签名栏朝着他。'},
-    {sp:'主家', t:'"十二桌都在这儿。这字，不签了。"'},
-    {t:'刘顺收回手，退出了门帘。'},
-    {t:'末桌客人站起身，给寿星亮了亮刚上的热菜。'},
-    {t:'寿星举起杯："人齐了。吃饭。"'}
+  /* 第四拍：把扣下去的碗翻过来 */
+  s16:{img:1, lines:[
+    {t:'刘顺提起寿星的外套，搭在自己胳膊上。'},
+    {sp:'刘顺', t:'"大娘，咱起来吧。再等下去，这十二桌都得跟您一块儿饿。"'},
+    {t:'寿星攥着椅子扶手。'}
   ], btn:'继续'},
 
-  b9:{img:3, lines:[
-    {sp:'伙计', t:'"十二桌，四千八。进出都记在这页。"'}
-  ], btn:'翻开账本 →', next:'settle'},
+  s17:{img:2, linesFn:function(){
+    if(S.flags.menuFull) return [
+      {t:'西街铺送货筐落地。阿禾把急送联插回夹板。'},
+      {t:'鱼出锅时，尾巴还在冒热气。'}
+    ];
+    return [
+      {t:'老冯翻过赵敏签字的换菜单。'},
+      {t:'酱肉切开，热汁顺着刀背淌进盘里。'}
+    ];
+  }, btn:'继续'},
+
+  s18:{img:1, linesFn:function(){
+    if(S.flags.backpay) return [
+      {t:'陈姐报桌号，第一轮热盘落齐。'},
+      {t:'阿禾端着寿星那盘，手没抖。'},
+      {sp:'阿禾', t:'"奶奶，您先尝。"'}
+    ];
+    return [
+      {t:'末桌客人把退款根联压牢，从阿禾托盘上自己接盘。'},
+      {sp:'末桌客人', t:'"先给老人上，我这盘自己端。"'}
+    ];
+  }, btn:'继续'},
+
+  s19:{img:1, lines:[
+    {t:'寿星夹了一口，把外套从刘顺臂弯里抽回来。'},
+    {sp:'寿星', t:'"我坐得好好的。你老催我起来干什么？"'}
+  ], btn:'继续'},
+
+  /* 第五拍：把砧板底下的头名翻出来 */
+  s21:{img:1, lines:[
+    {t:'刘顺用指尖推了推寿星面前的空汤碗。'},
+    {sp:'刘顺', t:'"三十年前那碗菊花豆腐？你敢端，我就当着十二桌数数——里头有几块碎渣。"'}
+  ], btn:'继续'},
+
+  s22:{img:2, lines:[
+    {t:'你从砧板底下抽出一张旧菜牌。'},
+    {note:'回春楼头牌 · 菊花豆腐', nt:'旧菜牌'},
+    {t:'菜牌底下，压着今年的县报，折了角。'},
+    {t:'你把县报翻到折角那面，提刀。'}
+  ], btn:'继续'},
+
+  s23:{img:2, lines:[
+    {t:'刀落到底，再横过来。'},
+    {t:'豆腐在掌心，仍是一整块。'},
+    {t:'老冯把漏勺递来，又收回去。你托着豆腐，贴近碗沿。'}
+  ], btn:'继续'},
+
+  s24:{img:1, lines:[
+    {t:'清汤一冲，方豆腐散成一朵白菊。'},
+    {t:'邻桌齐齐吸气。表舅的筷子掉在桌上。'},
+    {t:'你把县报摊开。盲评头名，菊花豆腐——照片上的人，是你。'}
+  ], btn:'继续'},
+
+  s25:{img:1, lines:[
+    {t:'寿星把碗往自己跟前一拢。'},
+    {sp:'寿星', t:'"三十年了。这口，我认。"'},
+    {sp:'田婶', t:'把报纸和汤碗框进手机："发老街群了。刘顺，你来数。"'},
+    {t:'表舅捡起筷子，翻正寿碗："阿禾，给我添饭。"'},
+    {t:'刘顺猛地抖开转席单。'}
+  ], btn:'继续'},
+
+  s25b:{img:1, lines:[
+    {t:'席间，许桐把一张盖着公章的询价单推过来。'},
+    {sp:'许桐', t:'"我给厂里问二十四份盒饭。这碗汤，我看完了。"'}
+  ], btn:'继续'},
+
+  /* 第六拍：让他把每桌八十念出来 */
+  s26:{img:1, lines:[
+    {t:'刘顺把转席单拍到报纸上。'},
+    {sp:'刘顺', t:'"汤做成花也没用。赵敏签过字！十二桌都归福满楼。走！"'},
+    {t:'他拖开一把椅子。满堂只响这一下。'}
+  ], btn:'继续'},
+
+  s27:{img:1, lines:[
+    {t:'赵敏把订席原件贴到转席单旁。'},
+    {t:'两张纸的签名旁，都有同一个月牙形墨团——连红框断的口，都对得上。'},
+    {sp:'赵敏', t:'"我笔漏了，只沾过这一张。刘顺，你敢再说一遍，我签了什么？"'}
+  ], btn:'继续'},
+
+  s28:{img:1, lines:[
+    {t:'你把派货联压在转席单上。改派去向和接席店，都写着「福满楼」。'},
+    {sp:'你', t:'"改派是你签的。你先把我的鱼送过去，再回来叫老太太挪桌？"'}
+  ], btn:'继续'},
+
+  s29:{img:1, lines:[
+    {t:'刘顺伸手抽单。表舅拿寿碗压住纸角，念出露在外面的那栏。'},
+    {sp:'表舅', t:'"转席介绍费，每桌八十。收款人——刘顺。"'},
+    {sp:'表舅', t:'抬头："十二桌都挪过去，你就拿九百六？"'}
+  ], btn:'继续'},
+
+  s30:{img:1, lines:[
+    {t:'刘顺退到门槛。'},
+    {sp:'刘顺', t:'"田婶，把那段删了。"'},
+    {t:'田婶翻过群聊给他看。汽修铺、菜场、城南群，都已转发。'},
+    {sp:'田婶', t:'"你要我从哪个群删起？"'}
+  ], btn:'继续'},
+
+  /* 第七拍：钱一笔笔过，门再开一次 */
+  s31:{img:1, onEnter:function(){ gain(4800,'十二桌寿宴到账','表舅「十二桌，齐。」'); }, lines:[
+    {t:'寿星把十二张桌牌往自己面前拢了拢。'},
+    {sp:'寿星', t:'"敏敏，十二桌的钱，现在给人家结。"'},
+    {t:'赵敏扫过账单。到账声响，现金跳 +4,800。'},
+    {sp:'表舅', t:'"十二桌，齐。"'}
+  ], btn:'继续'},
+
+  s32:{img:2, onEnter:function(){ pay(1600,'开席前备菜款','送货婶「开席前给你的这一批，清了。」'); }, lines:[
+    {t:'你付清开席前的备菜账。到账声响，现金跳 −1,600。'},
+    {t:'送货婶盖下收讫章。'},
+    {sp:'送货婶', t:'"开席前给你的这一批，清了。"'},
+    {t:'老冯把收讫联夹到出菜口。'}
+  ], btn:'继续'},
+
+  s33:{img:3, linesFn:function(){
+    if(S.flags.coolerPaid) return [
+      {t:'债主来取推车，伸手摸向那条围裙。'},
+      {t:'田婶把盖章的存根递到他指尖。'},
+      {sp:'田婶', t:'"你盖的清讫。车拿走。"'},
+      {t:'债主收回手。'}
+    ];
+    return [
+      {t:'你付一千。到账声响，现金跳 −1,000。'},
+      {t:'债主盖章。田婶把清讫联往他手里一塞。'},
+      {sp:'田婶', t:'"念给群里听。柜呢？"'},
+      {sp:'债主', t:'"柜，留这儿。"'}
+    ];
+  }, onEnter:function(){ if(S.flags.debtPromise){ pay(1000,'宴后还债','债主「柜留这儿。」'); } }, btn:'继续'},
+
+  s34:{img:3, lines:[
+    {t:'你提起那条围裙。两道黑印还留着——你把它系回腰上。'},
+    {t:'阿禾把推车压歪的迎门垫踢正。'},
+    {sp:'阿禾', t:'"老板，门口有人等你。"'}
+  ], btn:'继续'},
+
+  s35:{img:3, lines:[
+    {t:'许桐把询价单上的「24」划掉，压下一张盖章的试供单。'},
+    {sp:'许桐', t:'"一百二十份。今早采购，还把你家划掉过。"'},
+    {t:'验收那一栏，签着一个名字——许立春。'},
+    {sp:'许桐', t:'"厂里管采购的。明早五点半，她亲自来验。"'}
+  ], btn:'翻开今晚的账 →', next:'settle'},
 
   settle:{img:0, settle:true},
 
   b10:{img:3, linesFn:function(){
     var ls = [
-      {t:'席散了。那位客人把一张订餐单，压在写过时间的盒盖旁。'}
+      {t:'试供单背面，红笔圈着两行。'},
+      {note:'05:30 到厂 · 120 份 ｜ 验收人：许立春', nt:'试供单'}
     ];
-    if(S.flags.backpay) ls.push({sp:'客人', t:'"刚才那十二桌，你们是按批出的吧？"'});
-    else ls.push({sp:'客人', t:'"连误了菜退多少，你都当桌说清了。"'});
-    ls.push({note:'六十份盒饭 ｜ 明早七点前送到 ｜ 预付 0 ｜ 验收后结', nt:'公司订餐单'});
-    ls.push({sp:'客人', t:'"我们七点换班。你可以分锅做——六十份得一趟到。"'});
-    ls.push({t: S.flags.debtPromise ? '账本里，夹着那张揭下来的封条。' : '门外，冷柜的灯，还亮着。'});
+    if(S.flags.backpay) ls.push({sp:'陈姐', t:'"五点半，桌号给我留一张。"'});
+    else ls.push({sp:'末桌客人', t:'"我跟厂里说了：你家这席，我从头坐到尾。"'});
     ls.push({end:'第一夜 · 完'});
     return ls;
-  }, btn:'再来一晚', restart:true}
+  }, btn:'第二章 · 天亮前出锅', restart:true}
 };
 
 /* ---------- 引擎 ---------- */
@@ -375,6 +549,11 @@ function lineHtml(l, i){
 function render(){
   var nd = NODES[S.node];
   hud.style.display = nd.cover ? 'none' : 'flex';
+  if(nd.onEnter && !S.entered[S.node]){
+    S.entered[S.node] = 1;
+    nd.onEnter();
+    save();
+  }
   syncHud();
 
   if(nd.cover){ renderCover(); return; }
@@ -400,7 +579,7 @@ function render(){
   lines.forEach(function(l,i){ copy.appendChild(lineHtml(l,i)); });
   stage.appendChild(copy);
 
-  var delay = total * 0.12 * 1000;
+  var delay = FAST ? 80 : total * 0.12 * 1000;
   acts.innerHTML='';
   if(nd.choice){
     ['a','b'].forEach(function(k){
@@ -437,12 +616,15 @@ function render(){
   stage.scrollTop = 0;
 }
 
+var ORDER = ['s01','s02','s03','s04a','s04b','s05','s06','s07','s08','s09','s09a','s09b',
+             's10','s11','s12','s13','s14','s14a','s14b','s15','s16','s17','s18','s19',
+             's21','s22','s23','s24','s25','s25b','s26','s27','s28','s29','s30','s31','s32','s33','s34','s35','settle','b10'];
+
 function nextOf(id){
   var nd = NODES[id];
   if(nd.next) return nd.next;
-  var order = ['b1','b1fa','b1fb','b2','b3','b3fa','b3fb','b4','b5','b6','b6fa','b6fb','b7','b8','b9','settle','b10'];
-  var i = order.indexOf(id);
-  return order[i+1];
+  var i = ORDER.indexOf(id);
+  return ORDER[i+1];
 }
 
 function go(id){ S.node = id; save(); render(); }
@@ -458,8 +640,9 @@ function renderCover(){
   cov.innerHTML =
     '<div class="brand">'+
       '<h1>这家店<br>今晚不关门</h1>'+
-      '<div class="tagline">县城翻盘 · 第一夜《十二桌》</div>'+
+      '<div class="tagline">回春楼 · 第一夜《十二桌》</div>'+
       '<div class="hook">全城都等你关门。<br>你偏要今晚把店开起来。</div>'+
+      '<div class="hook" style="font-size:15px;color:#8A7A6A;">你有一手没人知道的绝活，<br>和一张压在砧板底下的旧报纸。</div>'+
       '<div class="meta">单机短篇 · 约 6 分钟 · 存档自动保留</div>'+
     '</div>'+
     '<div class="cbtns">'+
@@ -469,12 +652,13 @@ function renderCover(){
   document.getElementById('cvStart').onclick = function(){
     cov.style.display='none';
     resetState();
-    go('b1');
+    go('s01');
   };
   if(resumable){
     document.getElementById('cvResume').onclick = function(){
       cov.style.display='none';
       S = loadSave();
+      curImg = 0;
       go(S.node);
     };
   }
@@ -484,23 +668,15 @@ function resetState(){
   S = {
     cash: 3000, helpers: 2, rep: 0,
     flags: {coolerPaid:0, debtPromise:0, menuFull:0, menuSign:0, backpay:0, refund:0},
-    ledger: [{a:3000, t:'期初现金', e:'这就是今晚开门时，账上全部家底。'}],
+    ledger: [{a:3000, t:'开门余额', e:'「十二桌，一个都没退。」'}],
+    entered: {},
     node: 'cover'
   };
 }
 
 /* ---------- 结算页 ---------- */
 function renderSettle(){
-  /* 结算时补上今晚的固定项与收入 */
   if(!S._settled){
-    S.ledger.push({a:4800, t:'十二桌寿宴收入', e:'十二桌都完成了，按每桌 400 元结账。'});
-    S.cash += 4800;
-    S.ledger.push({a:-1600, t:'备菜与开席成本', e:'鱼肘子之外的米面菜蔬和酒水，今晚的本钱。'});
-    S.cash -= 1600;
-    if(S.flags.debtPromise){
-      S.ledger.push({a:-1000, t:'散席还债', e:'你签字承诺，十二桌散席后照约还清。'});
-      S.cash -= 1000;
-    }
     S.rep = (S.flags.menuSign ? 3 : 2) + (S.flags.refund ? 1 : 0);
     S._settled = 1;
     save();
@@ -511,8 +687,7 @@ function renderSettle(){
   var box = document.createElement('div'); box.id='settle';
   var rows = S.ledger.map(function(l,i){
     var cls = l.a>=0 ? 'pos':'neg', sign = l.a>=0?'+':'−';
-    var isT = l._total;
-    return '<div class="lrow'+(isT?' total':'')+'" style="animation-delay:'+(i*0.10)+'s">'+
+    return '<div class="lrow" style="animation-delay:'+(i*0.10)+'s">'+
       '<div class="top"><span class="t">'+escapeHtml(l.t)+'</span>'+
       '<span class="a '+cls+'">'+sign+' '+fmt(Math.abs(l.a))+' 元</span></div>'+
       (l.e ? '<div class="e">'+escapeHtml(l.e)+'</div>' : '')+
@@ -520,26 +695,20 @@ function renderSettle(){
   }).join('');
   var stf = staffNames();
   var tier = repTier();
-  var tierWhy = S.flags.refund ? '出了岔子，你当面退钱认账。'
-    : (S.flags.menuSign ? '三道老菜卖空，主家替你把店名记下了。' : '十二桌照原菜单走完，一桌没散。');
+  var tierWhy = S.flags.refund ? '十二桌亲手拿到了退款凭证。'
+    : (S.flags.menuSign ? '三道招牌菜卖空，连主家女儿都想留一盘。' : '鱼肘子齐上，表舅把碗翻了回来。');
 
-  /* 结算文案（夸菜版 / 认账版） */
+  /* 结算文案（结薪版 / 退款版） */
   var endv;
-  if(S.flags.refund){
-    endv = '<div class="endv"><div class="et">出了岔子，钱退了</div><div class="copy">'+
-      '<div class="ln nar" style="animation-delay:.1s">主家把退款单收进衣袋。</div>'+
-      '<div class="ln dlg" style="animation-delay:.25s"><span class="who">主家：</span><span class="quote">"菜出了岔子，老板当面把钱退了。这个我认。"</span></div>'+
-      '<div class="ln dlg" style="animation-delay:.4s"><span class="who">伙计：</span><span class="quote">"十二桌四千八，退了三百六，账上还剩 '+fmt(S.cash)+'。"</span></div>'+
-      '<div class="ln nar" style="animation-delay:.55s">欠薪条仍夹在账本里，金额清楚写着：600 元。</div>'+
-      (S.flags.menuSign ? '<div class="ln nar" style="animation-delay:.7s">菜单里的菜，客人也吃完了。</div>' : '')+
+  if(S.flags.backpay){
+    endv = '<div class="endv"><div class="et">账清了，人回来了</div><div class="copy">'+
+      '<div class="ln dlg" style="animation-delay:.2s"><span class="who">陈姐：</span><span class="quote">"明早的桌号，给我留一张。"</span></div>'+
+      '<div class="ln nar" style="animation-delay:.4s">欠薪联上盖了结清章。十二桌的热盘，是她喊的桌号。</div>'+
     '</div></div>';
   } else {
-    endv = '<div class="endv"><div class="et">十二桌，吃干净了</div><div class="copy">'+
-      '<div class="ln nar" style="animation-delay:.1s">主家把空盘叠在一起。</div>'+
-      '<div class="ln dlg" style="animation-delay:.25s"><span class="who">主家：</span><span class="quote">"十二桌，一桌没散。"</span></div>'+
-      '<div class="ln dlg" style="animation-delay:.4s"><span class="who">伙计：</span><span class="quote">"十二桌四千八，账上还剩 '+fmt(S.cash)+'。"</span></div>'+
-      (S.flags.menuSign ? '<div class="ln dlg" style="animation-delay:.55s"><span class="who">伙计：</span><span class="quote">"三道老菜都卖完了，灶边还留着菜单。"</span></div>' : '<div class="ln nar" style="animation-delay:.55s">寿星认出了自己点的那道菜，一筷子没剩。</div>')+
-      (S.flags.backpay ? '<div class="ln dlg" style="animation-delay:.7s"><span class="who">前领班：</span><span class="quote">"明早我叫个小伙来帮忙，先把后厨的活接住。"</span></div>' : '')+
+    endv = '<div class="endv"><div class="et">十二桌作证</div><div class="copy">'+
+      '<div class="ln dlg" style="animation-delay:.2s"><span class="who">末桌客人：</span><span class="quote">"我已经跟厂里的人说了。你家这十二桌，我从头坐到尾。"</span></div>'+
+      '<div class="ln nar" style="animation-delay:.4s">十二张根联压在桌牌下。欠薪联，还在陈姐手里。</div>'+
     '</div></div>';
   }
 
@@ -549,7 +718,7 @@ function renderSettle(){
     '<div class="ledger">'+rows+
       '<div class="lrow total" style="animation-delay:'+(S.ledger.length*0.10)+'s">'+
         '<div class="top"><span class="t">期末现金</span><span class="a neg">= '+fmt(S.cash)+' 元</span></div>'+
-        '<div class="e">'+(S.flags.backpay ? '欠的都清了——工资条上，多了一个「结清」章。' : '欠薪条还夹在账本里：600。明天接着算。')+'</div>'+
+        '<div class="e">'+(S.flags.backpay ? '欠的都清了——欠薪联上，盖了结清章。' : '欠薪联还在陈姐手里：600。明天接着算。')+'</div>'+
       '</div>'+
     '</div>'+
     '<div class="sblock"><div class="bt">口碑</div><div class="bv">'+tier.name+'</div><div class="bd">'+tier.d+'</div><div class="bd" style="margin-top:4px;color:#8A7A6A;">'+tierWhy+'</div></div>'+
@@ -569,16 +738,15 @@ function askRestart(){
   var cf = document.getElementById('confirm');
   cf.style.display='flex';
   cf.innerHTML = '<div class="card">'+
-    '<div class="ct">再来一晚？</div>'+
-    '<div class="cd">重新开这一晚，会清掉现在的记录。</div>'+
+    '<div class="ct">第二章还在灶上</div>'+
+    '<div class="cd">先把这一晚，再来一遍？会清掉现在的记录。</div>'+
     '<button class="btn ghost" id="cfNo" type="button">先不了</button>'+
-    '<button class="btn primary" id="cfYes" type="button">重新开店</button>'+
+    '<button class="btn primary" id="cfYes" type="button">再来一晚</button>'+
   '</div>';
   document.getElementById('cfNo').onclick = function(){ cf.style.display='none'; };
   document.getElementById('cfYes').onclick = function(){
     cf.style.display='none';
     resetState();
-    S._settled = 0;
     curImg = 0;
     save();
     renderCover();
