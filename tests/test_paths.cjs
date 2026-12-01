@@ -24,13 +24,13 @@ function assert(cond, msg) { if (!cond) fails.push(msg); }
 // 路径 = C1,C2,C3 各选 A/B
 const EXPECT = {
   AAA: { cash: 4100, tier: '街坊认你了' },
-  AAB: { cash: 4340, tier: '街坊认你了' },
+  AAB: { cash: 4340, tier: '有回头客' },
   ABA: { cash: 4400, tier: '有回头客' },
-  ABB: { cash: 4640, tier: '有回头客' },
+  ABB: { cash: 4640, tier: '街坊记住了' },
   BAA: { cash: 3900, tier: '街坊认你了' },
-  BAB: { cash: 4140, tier: '街坊认你了' },
+  BAB: { cash: 4140, tier: '有回头客' },
   BBA: { cash: 4200, tier: '有回头客' },
-  BBB: { cash: 4440, tier: '有回头客' },
+  BBB: { cash: 4440, tier: '街坊记住了' },
 };
 
 async function attach(p) {
@@ -65,7 +65,8 @@ async function advance(p, choiceIdx) {
 async function playToSettle(p, route) {
   await advance(p, route[0] === 'A' ? 0 : 1); // b1
   await advance(p); // fb1
-  await advance(p); // b2
+  await advance(p); // b1x 刘顺出场
+  await advance(p); // b2 回执
   await advance(p, route[1] === 'A' ? 0 : 1); // b3
   await advance(p); // fb3
   await advance(p); // b4
@@ -73,7 +74,7 @@ async function playToSettle(p, route) {
   await advance(p, route[2] === 'A' ? 0 : 1); // b6
   await advance(p); // fb6
   await advance(p); // b7
-  await advance(p); // b8
+  await advance(p); // b8 名场面
   await advance(p); // b9 -> settle
   await sleep(900); // 结算动画
 }
@@ -118,10 +119,12 @@ async function playToSettle(p, route) {
     await sleep(500);
     const hook = await p.evaluate(() => document.querySelector('#stage .copy').textContent);
     assert(hook.includes('六十份'), `${route} 钩子缺盒饭订单`);
+    assert(hook.includes('预付 0'), `${route} 钩子缺四冲突(预付0)`);
     assert(hook.includes('第一夜 · 完'), `${route} 缺章末标记`);
-    if (route[2] === 'A') assert(hook.includes('明早我带个人来'), `${route} 缺领班附加行`);
-    else assert(hook.includes('寿宴主家刚给厂里打了电话'), `${route} 缺主家背书行`);
-    if (route[0] === 'A') assert(hook.includes('冷柜的灯还亮着'), `${route} 缺冷柜回声`);
+    if (route[2] === 'A') assert(hook.includes('按批出'), `${route} 缺领班路见证行`);
+    else assert(hook.includes('当桌说清'), `${route} 缺退款路见证行`);
+    if (route[0] === 'A') assert(hook.includes('冷柜的灯'), `${route} 缺冷柜灯回声`);
+    else assert(hook.includes('封条'), `${route} 缺封条回声`);
 
     /* ---- 2) 重开确认卡（只测两条路径） ---- */
     if (route === 'AAA' || route === 'BBB') {
@@ -164,6 +167,7 @@ async function playToSettle(p, route) {
     const { p, ctx } = await newGame(b);
     await advance(p, 0); // b1 A
     await advance(p); // fb
+    await advance(p); // b1x
     await advance(p); // b2
     await advance(p, 1); // b3 B
     await advance(p); // fb
