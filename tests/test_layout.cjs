@@ -78,7 +78,7 @@ function assert(c,m){ if(!c) fails.push(m); }
   await p.evaluate(()=>{ window.renderMap(); });
   await sleep(200);
   m = await p.evaluate(() => ({
-    shown: getComputedStyle(document.getElementById('map')).display === 'flex',
+    shown: getComputedStyle(document.getElementById('map')).display === 'block',
     hasLegend: document.getElementById('map').textContent.includes('暖色名字')
   }));
   assert(m.shown, '路线图未显示'); assert(m.hasLegend, '路线图缺阵营图例');

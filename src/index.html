@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- open-tonight v0.7.0 build: template (images inlined by build_html.py) -->
+<!-- open-tonight v0.8.0 build: template (images inlined by build_html.py) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -191,27 +191,54 @@ body{
 .achtoast b{font-size:11px;letter-spacing:2px;color:#C9A15A;font-weight:700;}
 .achtoast span{font-size:15px;font-weight:800;}
 
-/* map / 剧情线 */
-#hudMap{position:fixed;top:calc(14px + env(safe-area-inset-top));left:10px;z-index:6;
-  font-size:11px;color:var(--muted);background:var(--bg);border:1px solid var(--line);
-  border-radius:999px;padding:3px 10px;font-family:inherit;}
-#map{position:absolute;inset:0;background:rgba(42,38,32,.4);z-index:30;display:none;
-  align-items:center;justify-content:center;padding:24px;}
-.mapcard{background:var(--bg);border-radius:16px;border:1.5px solid var(--ink);padding:20px;
-  width:100%;max-width:340px;font-size:14px;max-height:82dvh;overflow-y:auto;}
-.mapcard .mt-title{font-size:18px;font-weight:800;margin-bottom:10px;letter-spacing:2px;}
-.mline{display:flex;align-items:center;gap:6px;margin:8px 0 2px;font-weight:700;}
-.mnode{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;}
-.mdec{margin:10px 0;}
-.mdec .mhead{font-weight:800;font-size:14px;margin-bottom:6px;}
-.mdec .mhead i,.mopt i,.mstat{font-style:normal;color:var(--muted);}
-.mdec .mhead i{font-size:11px;margin-left:8px;font-weight:400;}
-.mopt{background:var(--card);border:1px solid var(--line);border-radius:10px;
-  padding:8px 12px;margin-bottom:6px;font-size:14px;line-height:1.5;cursor:pointer;}
-.mopt:active{transform:translateY(1px);}
-.mopt.picked{border-color:#6B8B52;background:#F2F6EA;}
-.mopt.picked i{color:#6B8B52;font-size:11px;margin-left:6px;}
-.mstat{margin-top:10px;font-size:12px;border-top:1px dashed var(--line);padding-top:10px;line-height:1.8;}
+/* map / 剧情线（可视分支树） */
+#hud .cell{min-width:0;flex:1;}
+#hudMap{background:transparent;border:none;font-family:inherit;cursor:pointer;padding:2px 4px;align-items:center;}
+#hudMap:active{opacity:.6;}
+#hudMap .v{color:var(--accent);}
+#map{position:fixed;inset:0;background:rgba(42,38,32,.45);z-index:30;display:none;}
+#map .sheet{position:absolute;left:0;right:0;bottom:0;max-height:86dvh;background:var(--bg);
+  border-radius:22px 22px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+  transform:translateY(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);
+  overflow:hidden;display:flex;flex-direction:column;}
+#map .sheet.open{transform:translateY(0);}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;flex:0 0 auto;}
+.sheet-title{font-size:18px;font-weight:800;letter-spacing:2px;}
+.sheet-sub{font-size:12px;color:var(--muted);margin:3px 0 6px;flex:0 0 auto;}
+.sheet-close{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);
+  font-size:15px;color:var(--muted);font-family:inherit;cursor:pointer;line-height:1;flex:0 0 auto;}
+.tree-wrap{overflow-y:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch;}
+.tree{position:relative;margin:4px 0 6px;}
+.tsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
+.tnode{position:absolute;width:52px;height:52px;opacity:0;animation:tnodeIn .4s ease forwards;z-index:2;}
+@keyframes tnodeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.tnode img{width:52px;height:52px;border-radius:50%;border:2.5px solid var(--line);object-fit:cover;
+  background:#EFE7D6;display:block;}
+.tnode.pass img{border-color:#C9A15A;}
+.tnode.cur img{border-color:var(--accent);}
+.tnode.cur::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--accent);
+  opacity:.5;animation:breath 2s ease-in-out infinite;}
+@keyframes breath{50%{opacity:.1;transform:scale(1.09);}}
+.tnode.lock img{filter:grayscale(.9);opacity:.45;}
+.tinfo{position:absolute;left:70px;right:2px;line-height:1.35;opacity:0;animation:tnodeIn .4s ease forwards;}
+.tinfo .stamp{display:inline-block;font-size:10px;color:var(--muted);border:1px solid var(--line);
+  border-radius:4px;padding:0 4px;margin-right:6px;vertical-align:1px;}
+.tinfo .tt{font-size:14.5px;font-weight:800;}
+.tinfo .tn{font-size:11.5px;font-weight:700;}
+.tinfo .tlk{font-size:11px;color:var(--muted);}
+.tchip{position:absolute;left:92px;right:4px;border:1.5px solid var(--line);border-radius:999px;
+  background:var(--card);padding:5px 12px;font-size:13px;line-height:1.3;cursor:pointer;
+  display:flex;align-items:center;gap:8px;opacity:0;animation:tnodeIn .4s ease forwards;z-index:2;}
+.tchip:active{transform:scale(.97);}
+.tchip b{width:18px;height:18px;border-radius:50%;background:var(--paper);border:1px solid #D8C9A8;
+  font-size:10px;display:flex;align-items:center;justify-content:center;flex:0 0 18px;font-weight:800;color:var(--muted);}
+.tchip.on{border-color:#6B8B52;background:#F2F6EA;font-weight:700;}
+.tchip.on b{background:#6B8B52;color:#fff;border-color:#6B8B52;}
+.tfoot{flex:0 0 auto;border-top:1px dashed var(--line);padding-top:8px;margin-top:4px;}
+.tstat{font-size:12px;color:var(--muted);line-height:1.7;}
+.tach{display:flex;gap:8px;margin-top:6px;}
+.tach span{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted);}
+.tach span.on{border-color:#B4552D;color:#B4552D;font-weight:700;}
 
 /* confirm */
 #confirm{position:absolute;inset:0;background:rgba(42,38,32,.35);z-index:30;display:flex;
@@ -228,13 +255,13 @@ body{
     <div class="cell"><span class="k">现金</span><span class="v cash" id="hCash">3,000</span></div>
     <div class="cell"><span class="k">口碑</span><span class="v" id="hRep">没人看好</span></div>
     <div class="cell"><span class="k">人手</span><span class="v" id="hStaff">2</span></div>
+    <button class="cell mapcell" id="hudMap" type="button"><span class="k">剧情线</span><span class="v" id="hMap">0/3</span></button>
   </div>
   <div id="delta"></div>
   <div id="stage"></div>
   <div id="acts"></div>
-  <button id="hudMap" type="button">剧情线</button>
   <div id="cover" style="display:none"></div>
-  <div id="map"></div>
+  <div id="map"><div class="sheet" id="mapSheet"></div></div>
   <div id="confirm" style="display:none"></div>
 </div>
 
@@ -551,66 +578,167 @@ function renderDeath(nd){
   if(firstTime){ achToast('deal'); }
 }
 
-/* ---------- 剧情线（分支回溯面板） ---------- */
+/* ---------- 剧情线（可视分支树） ---------- */
 var DEC_META = [
-  {node:'s03', title:'决定一 · 冷柜'},
-  {node:'s09', title:'决定二 · 菜单'},
-  {node:'s14', title:'决定三 · 欠薪'}
+  {node:'s03', title:'冷柜逼债', who:'债主', img:1, opts:{a:'付八百', b:'签欠条'}},
+  {node:'s09', title:'席位风波', who:'刘顺', img:2, opts:{a:'补货', b:'换菜', c:'转席'}},
+  {node:'s14', title:'欠薪难题', who:'陈姐', img:4, opts:{a:'结薪', b:'退款'}}
 ];
 
 function renderMap(){
   var ov = document.getElementById('map');
-  ov.style.display='flex';
+  var sheet = document.getElementById('mapSheet');
+  ov.style.display='block';
+  requestAnimationFrame(function(){ sheet.classList.add('open'); });
+
+  var H = S.history || [];
   var unlocked = [];
   try{ unlocked = JSON.parse(localStorage.getItem('ot_routes')||'[]'); }catch(e){}
-  var cur = S.route || '';
-  var H = S.history || [];
-
-  var html = '<div class="mapcard"><div class="mt-title">剧情线</div>'+
-    '<div class="mline"><span class="mnode">开场 · 债主抵柜</span></div>';
-  DEC_META.forEach(function(dec){
-    var ent = null;
-    for(var i=0;i<H.length;i++){ if(H[i].node===dec.node){ ent = H[i]; } }
-    var isCurrent = S.node === dec.node;
-    html += '<div class="mdec"><div class="mhead">'+dec.title+(ent?'':'<i>未到</i>')+(isCurrent?'<i>等待选择</i>':'')+'</div>';
-    if(ent || isCurrent){
-      ['a','b','c'].forEach(function(k){
-        var c = NODES[dec.node].choice[k];
-        if(!c) return;
-        var picked = ent && ent.picked===k;
-        html += '<div class="mopt'+(picked?' picked':'')+'" data-node="'+dec.node+'" data-k="'+k+'">'+
-          (picked?'● ':'○ ')+escapeHtml(c.label)+(picked?'<i>本局</i>':'')+'</div>';
-      });
-    }
-    html += '</div>';
-  });
-  html += '<div class="mline"><span class="mnode">豆腐开花</span><span class="mnode">结算</span></div>';
   var ach = [];
   try{ ach = JSON.parse(localStorage.getItem('ot_ach')||'[]'); }catch(e){}
-  html += '<div class="mdec"><div class="mhead">成就</div>';
-  ACH_DEFS.forEach(function(a){
-    var un = ach.indexOf(a.id)>=0;
-    html += '<div class="mopt'+(un?' picked':'')+'" style="cursor:default;">'+
-      (un?'● ':'○ ')+escapeHtml(a.name)+'<i>'+(un?escapeHtml(a.d):'???')+'</i></div>';
-  });
-  html += '</div>'+
-    '<div class="mstat">点任意选项，回到那个决定重选；之后的进度会重来。<br>暖色名字 = 自己人　冷色 = 对头 ｜ 已解锁 '+unlocked.length+'/8 条路线</div>'+
-    '<button class="btn ghost" id="mapClose" type="button" style="margin-top:10px;">收起</button></div>';
-  ov.innerHTML = html;
+  var settled = !!S._settled;
 
-  ov.querySelectorAll('.mopt').forEach(function(el){
+  var W = 358;
+  var NX = 8, NW = 52, CX = 92, NCX = NX + NW/2;
+  var y = 10, idx = 0;
+  var nodes = [], chips = [], segs = [];
+  function delay(){ idx += 1; return (idx*70)+'ms'; }
+
+  nodes.push({y:y, img:IMG[1], cls:'pass', stamp:'开场', title:'打烊之后', who:'', d:delay()});
+  var openY = y;
+  y += 64;
+
+  DEC_META.forEach(function(dec, di){
+    var ent = null;
+    for(var i=0;i<H.length;i++){ if(H[i].node===dec.node){ ent = H[i]; } }
+    var isCur = S.node === dec.node;
+    var cls = ent ? (isCur ? 'cur' : 'pass') : 'lock';
+    nodes.push({y:y, img:AVATARS[dec.who] ? AVATARS[dec.who].img : IMG[dec.img], cls:cls,
+      stamp:'决定'+('一二三'[di]), title:(ent||isCur) ? dec.title : '？？？',
+      who:dec.who, d:delay(), isDec:true, di:di,
+      lockNote: (!ent && !isCur) ? '继续剧情后解锁' : (isCur ? '等待选择' : '')});
+    y += 60;
+    if(ent || isCur){
+      ['a','b','c'].forEach(function(k){
+        if(!dec.opts[k]) return;
+        var picked = ent && ent.picked===k;
+        chips.push({node:dec.node, k:k, label:dec.opts[k], y:y, picked:picked, d:delay()});
+        y += 34;
+      });
+    } else {
+      y += 6;
+    }
+    segs.push({y1:y-2, y2:y+6, status:(ent||isCur)?'pass':'lock'});
+    y += 12;
+  });
+
+  segs.push({y1:y-6, y2:y+16, status:settled?'pass':'lock'});
+  var endingName = ach.indexOf('deal')>=0 ? '合作愉快' : '今晚不关门';
+  nodes.push({y:y+20, img:HERO, cls:settled?'pass':'lock', stamp:'结局', title:settled?endingName:'散席结算', who:'', d:delay()});
+  var totalH = y+20+82;
+
+  var html = '<div class="tree" style="height:'+totalH+'px">';
+  html += '<svg class="tsvg" viewBox="0 0 '+W+' '+totalH+'" preserveAspectRatio="none"></svg>';
+  nodes.forEach(function(n){
+    html += '<div class="tnode '+n.cls+'" style="top:'+n.y+'px;left:'+NX+'px;animation-delay:'+n.d+'">'+
+      '<img src="'+n.img+'" alt=""></div>';
+    var whoHtml = n.who && AVATARS[n.who] ? '<span class="tn" style="color:'+AVATARS[n.who].color+'">'+n.who+'</span>' : '';
+    var note = n.lockNote ? '<span class="tlk">'+n.lockNote+'</span>' : '';
+    html += '<div class="tinfo" style="top:'+(n.y+6)+'px;animation-delay:'+n.d+'">'+
+      '<div><span class="stamp">'+n.stamp+'</span><span class="tt">'+n.title+'</span></div>'+
+      '<div>'+whoHtml+' '+note+'</div></div>';
+  });
+  chips.forEach(function(c){
+    html += '<div class="tchip'+(c.picked?' on':'')+'" data-node="'+c.node+'" data-k="'+c.k+
+      '" style="top:'+c.y+'px;animation-delay:'+c.d+'"><b>'+(c.k==='a'?'A':c.k==='b'?'B':'C')+'</b>'+c.label+
+      (c.picked?'<span style="margin-left:auto;font-size:10px;color:#6B8B52;">● 本局</span>':'')+'</div>';
+  });
+  html += '</div>';
+  html += '<div class="tfoot"><div class="tstat">已解锁路线 '+unlocked.length+'/8 · 点分支或头像，回到该决定重选；之后的进度会重来<br>暖色名字 = 自己人　冷色 = 对头</div>'+
+    '<div class="tach">'+
+    '<span class="'+(ach.indexOf('open_tonight')>=0?'on':'')+'">● 今晚不关门'+(ach.indexOf('open_tonight')>=0?'':'（未解锁）')+'</span>'+
+    '<span class="'+(ach.indexOf('deal')>=0?'on':'')+'">● 合作愉快'+(ach.indexOf('deal')>=0?'':'（未解锁）')+'</span>'+
+    '</div></div>';
+  sheet.innerHTML = '<div class="sheet-head"><span class="sheet-title">今晚的选择</span>'+
+    '<button class="sheet-close" id="mapClose" type="button">✕</button></div>'+
+    '<div class="sheet-sub">剧情线 · 分支树</div>'+
+    '<div class="tree-wrap" id="treeWrap">'+html+'</div>';
+
+  // SVG 连线
+  var svg = sheet.querySelector('.tsvg');
+  var NS = 'http://www.w3.org/2000/svg';
+  var ai = 0;
+  function delay2(){ ai += 1; return (280 + ai*110)+'ms'; }
+  function mkPath(d, stroke, w, dash, animate){
+    var p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d); p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', stroke); p.setAttribute('stroke-width', w);
+    if(dash) p.setAttribute('stroke-dasharray', dash);
+    p.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(p);
+    if(animate){
+      var L = p.getTotalLength();
+      p.style.strokeDasharray = L;
+      p.style.strokeDashoffset = L;
+      p.getBoundingClientRect();
+      p.style.transition = 'stroke-dashoffset .7s ease '+delay2();
+      p.style.strokeDashoffset = '0';
+    }
+    return p;
+  }
+  var nodeYs = [];
+  nodes.forEach(function(n){ nodeYs.push(n.y); });
+  var prevY = openY + NW;
+  segs.forEach(function(sg){
+    var passed = sg.status === 'pass';
+    mkPath('M '+NCX+' '+prevY+' L '+NCX+' '+sg.y2,
+      passed ? '#C9A15A' : '#D8CFC0', passed ? 3 : 1.5, passed ? null : '4 4', passed);
+    prevY = sg.y2;
+  });
+  chips.forEach(function(c){
+    var di = 0;
+    for(var i=0;i<DEC_META.length;i++){ if(DEC_META[i].node===c.node){ di=i; } }
+    var decY = nodeYs[di+1];
+    var d = 'M '+NCX+' '+(decY+NW)+' C '+(NCX+30)+' '+(decY+NW+10)+', '+(CX-30)+' '+(c.y+13)+', '+(CX-2)+' '+(c.y+13);
+    mkPath(d, c.picked ? '#6B8B52' : '#D8CFC0', c.picked ? 2.5 : 1.5, c.picked ? null : '4 4', c.picked);
+  });
+
+  sheet.querySelector('#mapClose').onclick = closeMap;
+  ov.onclick = function(e){ if(e.target === ov){ closeMap(); } };
+  sheet.querySelectorAll('.tchip').forEach(function(el){
     el.onclick = function(){
       var node = el.dataset.node;
       var ent = null;
       for(var i=0;i<(S.history||[]).length;i++){ if(S.history[i].node===node){ ent = S.history[i]; } }
-      if(!ent){
-        mgToastMap('还没走到这一步');
-        return;
-      }
-      askJump(node, ent, el.dataset.k);
+      if(!ent){ mgToastMap('还没走到这一步'); return; }
+      askJump(node, ent);
     };
   });
-  ov.querySelector('#mapClose').onclick = function(){ ov.style.display='none'; };
+  sheet.querySelectorAll('.tnode').forEach(function(el, i){
+    if(i===0 || i===nodes.length-1) return;
+    el.style.cursor = 'pointer';
+    el.onclick = function(){
+      var dec = DEC_META[i-1];
+      var ent = null;
+      for(var j=0;j<(S.history||[]).length;j++){ if(S.history[j].node===dec.node){ ent = S.history[j]; } }
+      if(!ent){ mgToastMap('继续剧情后解锁'); return; }
+      askJump(dec.node, ent);
+    };
+  });
+  var curIdx = -1;
+  nodes.forEach(function(n, i){ if(n.cls==='cur'){ curIdx = i; } });
+  if(curIdx<0){ nodes.forEach(function(n, i){ if(n.cls==='pass' && n.isDec){ curIdx = i; } }); }
+  if(curIdx>0){
+    var tw = sheet.querySelector('#treeWrap');
+    tw.scrollTop = Math.max(0, nodes[curIdx].y - tw.clientHeight/2 + 30);
+  }
+  syncHud();
+}
+function closeMap(){
+  var ov = document.getElementById('map');
+  var sheet = document.getElementById('mapSheet');
+  sheet.classList.remove('open');
+  setTimeout(function(){ ov.style.display='none'; }, 360);
 }
 
 function mgToastMap(text){
@@ -634,7 +762,7 @@ function askJump(node, ent){
   document.getElementById('jNo').onclick = function(){ cf.style.display='none'; };
   document.getElementById('jYes').onclick = function(){
     cf.style.display='none';
-    document.getElementById('map').style.display='none';
+    closeMap();
     S = JSON.parse(JSON.stringify(ent.s));
     curImg = 0;
     go(node);
@@ -1010,6 +1138,9 @@ function syncHud(){
   document.getElementById('hCash').textContent = fmt(S.cash);
   document.getElementById('hRep').textContent = S._settled ? repTier().name : '没人看好';
   document.getElementById('hStaff').textContent = S.helpers;
+  var n = (S.history || []).length;
+  var waiting = NODES[S.node] && NODES[S.node].choice ? 1 : 0;
+  document.getElementById('hMap').textContent = n + '/3' + (waiting ? ' ·待选' : '');
 }
 
 function lineHtml(l, i){
@@ -1162,7 +1293,7 @@ function renderCover(){
     '<div class="cbtns">'+
       (resumable ? '<button class="btn ghost" id="cvResume" type="button">继续这一晚</button>' : '')+
       '<button class="btn primary" id="cvStart" type="button">今晚开店</button>'+
-      '<button class="btn ghost" id="cvMap" type="button" style="margin-top:8px;padding:8px 16px;box-shadow:none;">路线图</button>'+
+      '<button class="btn ghost" id="cvMap" type="button" style="margin-top:8px;padding:8px 16px;box-shadow:none;">分支树</button>'+
     '</div>';
   document.getElementById('cvStart').onclick = function(){
     cov.style.display='none';

@@ -82,7 +82,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(300);
     await p.evaluate(() => {
-      const opts = [...document.querySelectorAll('#map .mopt')];
+      const opts = [...document.querySelectorAll('#map .tchip')];
       opts.find(o => o.dataset.node === 's03' && o.dataset.k === 'a').click();
     });
     await sleep(250);
@@ -133,7 +133,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(300);
     await p.evaluate(() => {
-      const opts = [...document.querySelectorAll('#map .mopt')];
+      const opts = [...document.querySelectorAll('#map .tchip')];
       opts.find(o => o.dataset.node === 's09' && o.dataset.k === 'b').click();
     });
     await sleep(250);

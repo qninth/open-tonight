@@ -225,10 +225,10 @@ async function playToSettle(p, route) {
     await advance(p);      // s05
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(300);
-    const hasPanel = await p.evaluate(() => getComputedStyle(document.getElementById('map')).display === 'flex');
+    const hasPanel = await p.evaluate(() => getComputedStyle(document.getElementById('map')).display === 'block' && document.getElementById('mapSheet').classList.contains('open'));
     assert(hasPanel, '剧情线面板未弹出');
     await p.evaluate(() => {
-      const opts = [...document.querySelectorAll('#map .mopt')];
+      const opts = [...document.querySelectorAll('#map .tchip')];
       const b = opts.find(o => o.dataset.node === 's03' && o.dataset.k === 'b');
       b.click();
     });
