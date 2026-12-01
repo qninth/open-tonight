@@ -34,7 +34,8 @@ const URLS = [
     };
     await click(0); // 付800
     await click(-1); // fb
-    await click(-1); // b2
+    await click(-1); // b1x 刘顺出场
+    await click(-1); // b2 回执
     const st = await p.evaluate(() => ({ node: S.node, cash: S.cash, img: (document.querySelector('img')||{}).src ? document.querySelector('img').src.slice(0, 30) : null }));
     const ok = st.node === 'b3' && st.cash === 2200 && errs.length === 0 && st.img;
     if (!ok) bad++;
