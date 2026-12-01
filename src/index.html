@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<!-- open-tonight v0.1.1 build: template (images inlined by build_html.py) -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>这家店今晚不关门 · 第一夜</title>
+<style>
+:root{
+  --bg:#FAF7F0; --ink:#2A2620; --muted:#8A7A6A; --line:#E5DCCB;
+  --accent:#B4552D; --green:#5A7D5A; --paper:#FBF3E4; --card:#FFFDF8;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:17px; line-height:1.75; overflow:hidden;
+}
+#wrap{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;}
+
+/* HUD */
+#hud{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 16px calc(10px);border-bottom:1px solid var(--line);
+  background:var(--bg);z-index:5;flex:0 0 auto;
+  padding-top:calc(10px + env(safe-area-inset-top));
+}
+#hud .cell{display:flex;flex-direction:column;align-items:center;min-width:96px;}
+#hud .k{font-size:11px;letter-spacing:2px;color:var(--muted);}
+#hud .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;}
+#hud .v.cash{color:var(--ink);}
+#delta{
+  position:fixed;top:56px;right:calc(50% - 240px + 14px);z-index:9;
+  font-weight:800;font-size:18px;opacity:0;pointer-events:none;
+  font-variant-numeric:tabular-nums;transition:opacity .25s, transform .25s;
+}
+#delta.show{opacity:1;transform:translateY(6px);}
+#delta.neg{color:var(--accent);} #delta.pos{color:var(--green);}
+@media (max-width:480px){#delta{right:14px;}}
+
+/* stage */
+#stage{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 8px;}
+.scene{width:100%;aspect-ratio:2/3;max-height:46dvh;object-fit:cover;border-radius:14px;
+  border:1px solid var(--line);display:block;background:linear-gradient(180deg,#F3EDDF,#EAE0CC);}
+.scene.ph-in{animation:phIn .5s ease;}
+@keyframes phIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+.copy{margin-top:14px;}
+.copy .ln{opacity:0;transform:translateY(6px);animation:lnIn .4s ease forwards;}
+@keyframes lnIn{to{opacity:1;transform:none;}}
+.copy .nar{color:var(--ink);margin-bottom:10px;}
+.copy .dlg{margin-bottom:10px;}
+.copy .dlg .who{color:var(--accent);font-weight:700;}
+.copy .quote{color:var(--ink);}
+.note{
+  background:var(--paper);border:1px dashed #D8C9A8;border-radius:10px;
+  padding:12px 14px;margin:12px 0;font-family:"Kaiti SC",KaiTi,STKaiti,"楷体",serif;
+  color:#6B5B3E;font-size:16px;line-height:1.8;
+}
+.note .nt{font-size:12px;letter-spacing:2px;color:#B49B6C;margin-bottom:4px;font-family:inherit;}
+
+/* actions */
+#acts{flex:0 0 auto;padding:10px 16px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(250,247,240,0),var(--bg) 30%);}
+#acts .hidden{visibility:hidden;}
+.btn{
+  display:block;width:100%;background:var(--card);border:1.5px solid var(--ink);
+  border-radius:12px;padding:13px 16px;text-align:left;
+  font-size:17px;font-weight:700;color:var(--ink);
+  font-family:inherit;cursor:pointer;margin-top:10px;
+  box-shadow:0 2px 0 rgba(42,38,32,.15);
+}
+.btn:active{transform:translateY(2px);box-shadow:none;}
+.btn .sub{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px;
+  font-variant-numeric:tabular-nums;}
+.btn.primary{background:var(--ink);color:#FFFDF8;}
+.btn.ghost{background:transparent;border-color:var(--line);box-shadow:none;color:var(--muted);}
+
+/* cover */
+#cover{position:absolute;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;
+  padding:calc(24px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;}
+#cover .brand{text-align:center;margin:auto 0;}
+#cover h1{font-size:34px;letter-spacing:2px;line-height:1.3;font-weight:800;}
+#cover .tagline{margin-top:10px;color:var(--muted);font-size:15px;letter-spacing:1px;}
+#cover .hook{margin-top:26px;font-size:18px;line-height:1.9;text-align:center;}
+#cover .meta{margin-top:34px;text-align:center;color:var(--muted);font-size:12px;letter-spacing:2px;}
+#cover .cbtns{margin:26px 0 0;}
+
+/* settlement */
+#settle .sh{font-size:22px;font-weight:800;text-align:center;letter-spacing:3px;margin:10px 0 4px;}
+#settle .sh2{text-align:center;color:var(--muted);font-size:13px;letter-spacing:2px;margin-bottom:16px;}
+.ledger{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px;}
+.lrow{padding:10px 0;border-bottom:1px solid #F0E9DA;opacity:0;animation:lnIn .35s ease forwards;}
+.lrow:last-child{border-bottom:none;}
+.lrow .top{display:flex;justify-content:space-between;align-items:baseline;}
+.lrow .t{font-weight:700;font-size:16px;}
+.lrow .a{font-weight:800;font-variant-numeric:tabular-nums;}
+.lrow .a.neg{color:var(--accent);} .lrow .a.pos{color:var(--green);}
+.lrow .e{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.6;}
+.lrow.total{border-top:1.5px solid var(--line);background:#FDFAF2;margin:0 -14px;padding:12px 14px;border-radius:0 0 13px 13px;}
+.lrow.total .t{font-size:17px;} .lrow.total .a{font-size:20px;}
+.sblock{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;}
+.sblock .bt{font-size:13px;letter-spacing:3px;color:var(--muted);}
+.sblock .bv{font-size:18px;font-weight:800;margin-top:4px;}
+.sblock .bd{font-size:14px;color:var(--ink);margin-top:6px;line-height:1.8;}
+.endv{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--paper);border:1px solid #E4D5B5;}
+.endv .et{font-size:19px;font-weight:800;letter-spacing:1px;}
+.endv .copy{margin-top:8px;}
+.chapend{text-align:center;color:var(--muted);letter-spacing:6px;font-size:14px;margin:22px 0 4px;}
+
+/* confirm */
+#confirm{position:absolute;inset:0;background:rgba(42,38,32,.35);z-index:30;display:flex;
+  align-items:center;justify-content:center;padding:32px;}
+#confirm .card{background:var(--bg);border-radius:16px;padding:22px 20px;max-width:320px;width:100%;
+  border:1.5px solid var(--ink);}
+#confirm .ct{font-weight:800;font-size:18px;}
+#confirm .cd{color:var(--muted);font-size:14px;margin:10px 0 4px;line-height:1.7;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud" style="display:none">
+    <div class="cell"><span class="k">现金</span><span class="v cash" id="hCash">3,000</span></div>
+    <div class="cell"><span class="k">口碑</span><span class="v" id="hRep">没人看好</span></div>
+    <div class="cell"><span class="k">人手</span><span class="v" id="hStaff">2</span></div>
+  </div>
+  <div id="delta"></div>
+  <div id="stage"></div>
+  <div id="acts"></div>
+  <div id="cover" style="display:none"></div>
+  <div id="confirm" style="display:none"></div>
+</div>
+
+<script>
+/* ============ open-tonight v0.1.0 · 《这家店今晚不关门》第一夜《十二桌》 ============ */
+/* reset-hook: URL 带 ?reset / #reset 访问一次即清档 */
+(function(){
+  try{
+    if(/[?&]reset|^#reset|\/reset$/.test(location.search + location.hash)){
+      localStorage.removeItem('ot_save');
+      history.replaceState(null,'',location.pathname);
+    }
+  }catch(e){}
+})();
+
+var SAVE_KEY = 'ot_save';
+
+/* 图片（构建脚本会把占位符替换成 base64 内联） */
+var IMG = {1:'{{IMG1}}', 2:'{{IMG2}}', 3:'{{IMG3}}'};
+
+var S = {
+  cash: 3000, helpers: 2, rep: 0,
+  flags: {coolerPaid:0, debtPromise:0, menuFull:0, menuSign:0, backpay:0, refund:0},
+  ledger: [{a:3000, t:'期初现金', e:'这就是今晚开门时，账上全部家底。'}],
+  node: 'cover'
+};
+
+/* ---------- 事实与账本 ---------- */
+function pay(n, t, e){ S.cash -= n; S.ledger.push({a:-n, t:t, e:e}); toastCash(-n); }
+function gain(n, t, e){ S.cash += n; S.ledger.push({a:n, t:t, e:e}); toastCash(+n); }
+function toastCash(d){
+  var el = document.getElementById('delta');
+  el.textContent = (d>0?'+':'') + d.toLocaleString() + ' 元';
+  el.className = 'show ' + (d>0?'pos':'neg');
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.className = ''; }, 2600);
+}
+function fmt(n){ return n.toLocaleString('zh-CN'); }
+
+function repTier(){
+  var r = S.rep;
+  if(r >= 4) return {name:'街坊记住了', d:'空盘叠了一摞，隔壁桌问："下回还开这个菜不？"'};
+  if(r >= 3) return {name:'有回头客',   d:'有人把店名写进手机，临走说："下次带家里人来。"'};
+  if(r >= 2) return {name:'街坊认你了', d:'十二桌吃完了，账算清了。门帘后头，没藏着事。'};
+  return {name:'今晚开起来了', d:'菜没全做好，十二桌照样散了席。账本上的事，明天还得接着办。'};
+}
+function staffNames(){
+  if(S.flags.backpay) return {n:3, names:'老板、伙计、前领班', note:'前领班答应次日介绍一名帮工。'};
+  return {n:2, names:'老板、伙计', note:''};
+}
+
+/* ---------- 节拍数据 ---------- */
+var NODES = {
+  cover:{img:1, cover:true},
+
+  b1:{img:1, lines:[
+    {t:'债主把手推车抵在冷柜底下。'},
+    {t:'"八百，柜子给你留到明天。要不我现在拉走。"'},
+    {t:'伙计掀开门帘，压低声音："老板，寿宴主家到了。十二桌，一个都没退。"'},
+    {t:'你点开余额。3,000 元。'},
+    {sp:'债主', t:'"现在给个准话。"'}
+  ], choice:{
+    a:{label:'付 800 元，冷柜留到明天。', sub:'现金 −800', fb:'b1fa',
+       apply:function(){ pay(800,'冷柜宽限','你当场付钱，冷柜留到明天。'); S.flags.coolerPaid=1; }},
+    b:{label:'签下字，散席后还 1,000 元。', sub:'先记账，今晚必须还', fb:'b1fb',
+       apply:function(){ S.flags.debtPromise=1; }}
+  }},
+
+  b1fa:{img:1, next:'b2', lines:[
+    {t:'债主收下钱，手推车从冷柜边挪开。'},
+    {t:'冷柜的灯，还亮着。'}
+  ], btn:'继续'},
+
+  b1fb:{img:1, next:'b2', lines:[
+    {t:'债主把欠条的复写联夹进账本，推车离开冷柜。'},
+    {t:'冷柜的灯，还亮着。'},
+    {note:'账页上多了一行：散席还债 1,000 元。'}
+  ], btn:'继续'},
+
+  b2:{img:1, lines:[
+    {sp:'伙计', t:'"鱼和肘子都没送来。菜单上这几样，今儿做不齐。"'},
+    {sp:'主家', t:'"十二桌都坐下了。能不能开席？"'},
+    {t:'撤单的纸条压在旧菜单上。主家没有离桌。'}
+  ], btn:'继续'},
+
+  b3:{img:1, lines:[
+    {sp:'伙计', t:'"原菜单能补齐，得加钱。换菜的话，库房还有老店那几样。"'},
+    {sp:'主家', t:'"你定。菜别糊弄人。"'}
+  ], choice:{
+    a:{label:'加价补货，照原菜单开席。', sub:'现金 −700', fb:'b3fa',
+       apply:function(){ pay(700,'原菜单补货','你决定照原菜单开席，补齐缺的鱼和肘子。'); S.flags.menuFull=1; }},
+    b:{label:'换成三道老店招牌菜，当面说明。', sub:'现金 −400', fb:'b3fb',
+       apply:function(){ pay(400,'招牌菜备料','你决定换菜，把三道老店招牌端上桌。'); S.flags.menuSign=1; }}
+  }},
+
+  b3fa:{img:1, next:'b4', lines:[
+    {t:'送货的三轮车停在门口，鱼箱和肘子箱抬进后厨。'},
+    {sp:'伙计', t:'"东西齐了，开火！"'}
+  ], btn:'继续'},
+
+  b3fb:{img:1, next:'b4', lines:[
+    {t:'新菜单贴上墙。主家看完，划掉了撤单纸。'},
+    {sp:'主家', t:'"就按老店的上。十二桌都开席。"'}
+  ], btn:'继续'},
+
+  b4:{img:2, lines:[
+    {sp:'厨师', t:'"十二桌齐了！先走凉菜，热菜跟上。"'},
+    {sp:'伙计', t:'"堂屋坐满了，老板，开席！"'},
+    {t:'第一轮菜端过门帘，十二张桌子都有菜上桌。'},
+    {sp:'伙计', t:'"十二桌第一轮都接上了，没人退席。"'}
+  ], btn:'继续'},
+
+  b5:{img:2, lines:[
+    {sp:'伙计', t:'"主菜糊了，补一锅赶不上。"'},
+    {sp:'前领班', t:'"我来拿围裙。工钱还欠六百，账上写着呢。"'},
+    {t:'她走的那天，围裙没带走。'},
+    {sp:'主家', t:'在堂屋喊："主菜还上不上？"'},
+    {t:'欠薪记账条摊在案上。'}
+  ], btn:'继续'},
+
+  b6:{img:2, lines:[
+    {sp:'前领班', t:'"六百结清，我就接前厅。"'},
+    {sp:'伙计', t:'"我一个人顾不过来十二桌。"'}
+  ], choice:{
+    a:{label:'结清 600 元欠薪，请她接前厅。', sub:'现金 −600 · 人手 +1', fb:'b6fa',
+       apply:function(){ pay(600,'欠薪结清','你把前领班欠的工钱结清，她接过围裙回到前厅。'); S.flags.backpay=1; S.helpers=3; }},
+    b:{label:'自己去前厅认账，每桌退 30 元。', sub:'现金 −360 · 十二桌各退 30', fb:'b6fb',
+       apply:function(){ pay(360,'十二桌退款','你逐桌退了 30 元，当面认下主菜出岔子。'); S.flags.refund=1; }}
+  }},
+
+  b6fa:{img:2, next:'b7', lines:[
+    {t:'领班收下工钱，系上围裙。'},
+    {sp:'前领班', t:'"十二桌我盯着。你去补菜。"'}
+  ], btn:'继续'},
+
+  b6fb:{img:2, next:'b7', lines:[
+    {t:'你把退款单递到主家面前。主家数过三百六十元，收进衣袋。'},
+    {sp:'主家', t:'"你当面认账，这桌我继续吃。"'},
+    {t:'堂屋里，筷子又响起来。'}
+  ], btn:'继续'},
+
+  b7:{img:2, linesFn:function(){
+    if(S.flags.backpay) return [
+      {sp:'前领班', t:'"一到四桌先上热菜，别挤在门口！"'},
+      {t:'十二桌依次上菜。领班把最后一张空桌牌，翻成「已上齐」。'}
+    ];
+    return [
+      {sp:'你', t:'"主菜出了岔子，每桌退三十。后面的菜我盯着上。"'},
+      {t:'主家收下退款，拿起筷子："话说清楚了，大家吃吧。"'},
+      {t:'你端着补上的菜逐桌送进去，退款单留在账本边。'}
+    ];
+  }, btn:'继续'},
+
+  b8:{img:3, linesFn:function(){
+    if(S.flags.refund) return [
+      {sp:'主家', t:'"菜有岔子，钱也退了。老板认账，这话我记着。"'},
+      {t:'主家把退款单收进衣袋。'}
+    ];
+    if(S.flags.menuSign) return [
+      {sp:'主家', t:'"这道菜，还是老店的老味道。"'},
+      {t:'客人添饭，空盘叠起。'}
+    ];
+    return [
+      {sp:'主家', t:'"十二桌都吃完了，没白等。"'},
+      {t:'空盘叠了一摞。'}
+    ];
+  }, btn:'继续'},
+
+  b9:{img:3, lines:[
+    {sp:'伙计', t:'"十二桌，四千八。进出都记在这页。"'}
+  ], btn:'翻开账本 →', next:'settle'},
+
+  settle:{img:0, settle:true},
+
+  b10:{img:3, linesFn:function(){
+    var ls = [
+      {t:'伙计把电话里的订单抄在纸上，压到今晚的账本旁。'},
+      {sp:'伙计', t:'"老板，对方说六十份，明早七点前送到。"'},
+      {note:'六十份盒饭 ｜ 明早七点前送到 ｜ 联系人：厂里办公室', nt:'订单纸'},
+      {sp:'伙计', t:'"要接这单，今晚得先定人和锅。"'},
+      {t:'门外，冷柜的灯还亮着。'}
+    ];
+    if(S.flags.backpay) ls.push({sp:'前领班', t:'"明早我带个人来，六十份先分两批做。"'});
+    if(S.flags.refund)  ls.push({sp:'伙计', t:'"寿宴主家刚给厂里打了电话，说今晚你把账认下了。"'});
+    ls.push({end:'第一夜 · 完'});
+    return ls;
+  }, btn:'再来一晚', restart:true}
+};
+
+/* ---------- 引擎 ---------- */
+var stage = document.getElementById('stage');
+var acts  = document.getElementById('acts');
+var hud   = document.getElementById('hud');
+var curImg = 0;
+
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function loadSave(){ try{ var s = localStorage.getItem(SAVE_KEY); if(!s) return null; var o = JSON.parse(s); return (o && o.node && NODES[o.node]) ? o : null; }catch(e){ return null; } }
+
+function syncHud(){
+  document.getElementById('hCash').textContent = fmt(S.cash);
+  document.getElementById('hRep').textContent = S._settled ? repTier().name : '没人看好';
+  document.getElementById('hStaff').textContent = S.helpers;
+}
+
+function lineHtml(l, i){
+  var d = document.createElement('div');
+  if(l.end){
+    d.className = 'ln chapend'; d.style.animationDelay = (i*0.12)+'s';
+    d.textContent = l.end; return d;
+  }
+  if(l.note){
+    d.className = 'ln';
+    d.style.animationDelay = (i*0.12)+'s';
+    var n = document.createElement('div'); n.className='note';
+    if(l.nt){ var t=document.createElement('div'); t.className='nt'; t.textContent=l.nt; n.appendChild(t); }
+    var b=document.createElement('div'); b.textContent=l.note; n.appendChild(b);
+    d.appendChild(n); return d;
+  }
+  d.className = 'ln ' + (l.sp ? 'dlg' : 'nar');
+  d.style.animationDelay = (i*0.12)+'s';
+  if(l.sp){
+    var w = document.createElement('span'); w.className='who'; w.textContent = l.sp+'：';
+    d.appendChild(w);
+    var q = document.createElement('span'); q.className='quote'; q.textContent = l.t;
+    d.appendChild(q);
+  } else {
+    d.textContent = l.t;
+  }
+  return d;
+}
+
+function render(){
+  var nd = NODES[S.node];
+  hud.style.display = nd.cover ? 'none' : 'flex';
+  syncHud();
+
+  if(nd.cover){ renderCover(); return; }
+  if(nd.settle){ renderSettle(); return; }
+
+  stage.innerHTML = '';
+  if(nd.img && nd.img !== curImg){
+    curImg = nd.img;
+    var im = document.createElement('img');
+    im.className = 'scene ph-in'; im.alt = '场景';
+    im.src = IMG[nd.img];
+    stage.appendChild(im);
+  } else if(nd.img){
+    var im2 = document.createElement('img');
+    im2.className = 'scene'; im2.alt = '场景';
+    im2.src = IMG[nd.img];
+    stage.appendChild(im2);
+  }
+
+  var copy = document.createElement('div'); copy.className='copy';
+  var lines = nd.linesFn ? nd.linesFn() : (nd.lines || []);
+  var total = lines.length;
+  lines.forEach(function(l,i){ copy.appendChild(lineHtml(l,i)); });
+  stage.appendChild(copy);
+
+  var delay = total * 0.12 * 1000;
+  acts.innerHTML='';
+  if(nd.choice){
+    ['a','b'].forEach(function(k){
+      var c = nd.choice[k];
+      var b = document.createElement('button');
+      b.className='btn'; b.type='button';
+      b.innerHTML = escapeHtml(c.label) + '<span class="sub">'+escapeHtml(c.sub)+'</span>';
+      b.style.opacity = 0;
+      b._k = k;
+      acts.appendChild(b);
+      setTimeout(function(){
+        b.style.transition='opacity .4s'; b.style.opacity=1;
+        b.onclick = function(){
+          var ch = NODES[S.node].choice[b._k];
+          ch.apply();
+          go(ch.fb);
+        };
+      }, delay);
+    });
+  } else {
+    var b = document.createElement('button');
+    b.className='btn primary'; b.type='button';
+    b.textContent = nd.btn || '继续';
+    b.style.opacity = 0;
+    acts.appendChild(b);
+    setTimeout(function(){
+      b.style.transition='opacity .4s'; b.style.opacity=1;
+      b.onclick = function(){
+        if(NODES[S.node].restart){ askRestart(); return; }
+        go(nextOf(S.node));
+      };
+    }, delay);
+  }
+  stage.scrollTop = 0;
+}
+
+function nextOf(id){
+  var nd = NODES[id];
+  if(nd.next) return nd.next;
+  var order = ['b1','b1fa','b1fb','b2','b3','b3fa','b3fb','b4','b5','b6','b6fa','b6fb','b7','b8','b9','settle','b10'];
+  var i = order.indexOf(id);
+  return order[i+1];
+}
+
+function go(id){ S.node = id; save(); render(); }
+
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ---------- 封面 ---------- */
+function renderCover(){
+  var cov = document.getElementById('cover');
+  cov.style.display='flex';
+  var sv = loadSave();
+  var resumable = sv && sv.node !== 'cover';
+  cov.innerHTML =
+    '<div class="brand">'+
+      '<h1>这家店<br>今晚不关门</h1>'+
+      '<div class="tagline">县城翻盘 · 第一夜《十二桌》</div>'+
+      '<div class="hook">全城都等你关门。<br>你偏要今晚把店开起来。</div>'+
+      '<div class="meta">单机短篇 · 约 6 分钟 · 存档自动保留</div>'+
+    '</div>'+
+    '<div class="cbtns">'+
+      (resumable ? '<button class="btn ghost" id="cvResume" type="button">继续这一晚</button>' : '')+
+      '<button class="btn primary" id="cvStart" type="button">今晚开店</button>'+
+    '</div>';
+  document.getElementById('cvStart').onclick = function(){
+    cov.style.display='none';
+    resetState();
+    go('b1');
+  };
+  if(resumable){
+    document.getElementById('cvResume').onclick = function(){
+      cov.style.display='none';
+      S = loadSave();
+      go(S.node);
+    };
+  }
+}
+
+function resetState(){
+  S = {
+    cash: 3000, helpers: 2, rep: 0,
+    flags: {coolerPaid:0, debtPromise:0, menuFull:0, menuSign:0, backpay:0, refund:0},
+    ledger: [{a:3000, t:'期初现金', e:'这就是今晚开门时，账上全部家底。'}],
+    node: 'cover'
+  };
+}
+
+/* ---------- 结算页 ---------- */
+function renderSettle(){
+  /* 结算时补上今晚的固定项与收入 */
+  if(!S._settled){
+    S.ledger.push({a:-1600, t:'备菜与开席成本', e:'鱼肘子之外的米面菜蔬和酒水，今晚的本钱。'});
+    S.cash -= 1600; 
+    S.ledger.push({a:4800, t:'十二桌寿宴收入', e:'十二桌都完成了，按每桌 400 元结账。'});
+    S.cash += 4800;
+    if(S.flags.debtPromise){
+      S.ledger.push({a:-1000, t:'散席还债', e:'你签字承诺，十二桌散席后照约还清。'});
+      S.cash -= 1000;
+    }
+    S.rep = S.flags.menuSign ? 3 : 2;
+    S._settled = 1;
+    save();
+  }
+  syncHud();
+
+  stage.innerHTML='';
+  var box = document.createElement('div'); box.id='settle';
+  var rows = S.ledger.map(function(l,i){
+    var cls = l.a>=0 ? 'pos':'neg', sign = l.a>=0?'+':'−';
+    var isT = l._total;
+    return '<div class="lrow'+(isT?' total':'')+'" style="animation-delay:'+(i*0.10)+'s">'+
+      '<div class="top"><span class="t">'+escapeHtml(l.t)+'</span>'+
+      '<span class="a '+cls+'">'+sign+' '+fmt(Math.abs(l.a))+' 元</span></div>'+
+      (l.e ? '<div class="e">'+escapeHtml(l.e)+'</div>' : '')+
+    '</div>';
+  }).join('');
+  var stf = staffNames();
+  var tier = repTier();
+  var tierWhy = S.flags.refund ? '出了岔子，你当面退钱认账。'
+    : (S.flags.menuSign ? '三道老菜卖空，主家替你把店名记下了。' : '十二桌照原菜单走完，一桌没散。');
+
+  /* 结算文案（夸菜版 / 认账版） */
+  var endv;
+  if(S.flags.refund){
+    endv = '<div class="endv"><div class="et">出了岔子，钱退了</div><div class="copy">'+
+      '<div class="ln nar" style="animation-delay:.1s">主家把退款单收进衣袋。</div>'+
+      '<div class="ln dlg" style="animation-delay:.25s"><span class="who">主家：</span><span class="quote">"菜出了岔子，老板当面把钱退了。这个我认。"</span></div>'+
+      '<div class="ln dlg" style="animation-delay:.4s"><span class="who">伙计：</span><span class="quote">"十二桌四千八，退了三百六，账上还剩 '+fmt(S.cash)+'。"</span></div>'+
+      '<div class="ln nar" style="animation-delay:.55s">欠薪条仍夹在账本里，金额清楚写着：600 元。</div>'+
+      (S.flags.menuSign ? '<div class="ln nar" style="animation-delay:.7s">菜单里的菜，客人也吃完了。</div>' : '')+
+    '</div></div>';
+  } else {
+    endv = '<div class="endv"><div class="et">十二桌，吃干净了</div><div class="copy">'+
+      '<div class="ln nar" style="animation-delay:.1s">主家把空盘叠在一起。</div>'+
+      '<div class="ln dlg" style="animation-delay:.25s"><span class="who">主家：</span><span class="quote">"十二桌，一桌没散。"</span></div>'+
+      '<div class="ln dlg" style="animation-delay:.4s"><span class="who">伙计：</span><span class="quote">"十二桌四千八，账上还剩 '+fmt(S.cash)+'。"</span></div>'+
+      (S.flags.menuSign ? '<div class="ln dlg" style="animation-delay:.55s"><span class="who">伙计：</span><span class="quote">"三道老菜都卖完了，灶边还留着菜单。"</span></div>' : '')+
+      (S.flags.backpay ? '<div class="ln dlg" style="animation-delay:.7s"><span class="who">前领班：</span><span class="quote">"明早我叫个小伙来帮忙，先把后厨的活接住。"</span></div>' : '')+
+    '</div></div>';
+  }
+
+  box.innerHTML =
+    '<div class="sh">今晚的账</div>'+
+    '<div class="sh2">第一夜 · 十二桌</div>'+
+    '<div class="ledger">'+rows+
+      '<div class="lrow total" style="animation-delay:'+(S.ledger.length*0.10)+'s">'+
+        '<div class="top"><span class="t">期末现金</span><span class="a neg">= '+fmt(S.cash)+' 元</span></div>'+
+        '<div class="e">今晚的钱逐笔进出，最后剩下这一笔。</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="sblock"><div class="bt">口碑</div><div class="bv">'+tier.name+'</div><div class="bd">'+tier.d+'</div><div class="bd" style="margin-top:4px;color:#8A7A6A;">'+tierWhy+'</div></div>'+
+    '<div class="sblock"><div class="bt">人手</div><div class="bv">'+stf.n+' 人</div><div class="bd">'+stf.names+(stf.note?'。'+stf.note:'')+'</div></div>'+
+    endv;
+
+  stage.appendChild(box);
+  acts.innerHTML='';
+  var b = document.createElement('button');
+  b.className='btn primary'; b.type='button'; b.textContent='看看明早 →';
+  b.onclick = function(){ go('b10'); };
+  acts.appendChild(b);
+}
+
+/* ---------- 重开确认 ---------- */
+function askRestart(){
+  var cf = document.getElementById('confirm');
+  cf.style.display='flex';
+  cf.innerHTML = '<div class="card">'+
+    '<div class="ct">再来一晚？</div>'+
+    '<div class="cd">重新开这一晚，会清掉现在的记录。</div>'+
+    '<button class="btn ghost" id="cfNo" type="button">先不了</button>'+
+    '<button class="btn primary" id="cfYes" type="button">重新开店</button>'+
+  '</div>';
+  document.getElementById('cfNo').onclick = function(){ cf.style.display='none'; };
+  document.getElementById('cfYes').onclick = function(){
+    cf.style.display='none';
+    resetState();
+    S._settled = 0;
+    curImg = 0;
+    save();
+    renderCover();
+    document.getElementById('cover').style.display='flex';
+  };
+}
+
+/* ---------- 调试钩子 ---------- */
+window.otDebug = function(){ return JSON.parse(JSON.stringify(S)); };
+window.otGo = function(id){ go(id); };
+
+/* ---------- 启动 ---------- */
+var sv = loadSave();
+if(sv && sv.node !== 'cover'){ S = sv; S.node = 'cover'; }
+render();
+</script>
+</body>
+</html>
