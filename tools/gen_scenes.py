@@ -22,9 +22,9 @@ STYLE = ("flat digital illustration for a mobile narrative game, warm cream pape
 
 JOBS = {
     "scene4": ("Vertical illustration, view from the restaurant entrance slightly elevated looking inward: "
-               "banquet round tables with red cloths receding in foreground, midground and background, ALL tables seated with guests waiting for food, "
-               "empty plates and unfilled dish spaces on the foreground table, a few guests turning heads toward the serving window, "
-               "warm lamps lit. Guests waiting, dishes not yet served. " + STYLE),
+               "a CROWDED fully-seated banquet: twelve round tables with red cloths in foreground, midground and background, "
+               "EVERY chair occupied, three or four guests per table, no empty chairs anywhere, guests waiting for food with empty plates, "
+               "some heads turning toward the serving window, warm lamps lit. Packed, full house. " + STYLE),
     "scene5": ("Vertical illustration, camera pushed between the banquet tables: close foreground with hot shared dishes, bowls and chopsticks and hands "
                "picking food, rising steam, midground neighbors chatting and passing dishes, background rows of seated full tables, "
                "lively banquet in full swing. " + STYLE),
