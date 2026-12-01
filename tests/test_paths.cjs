@@ -169,7 +169,7 @@ async function playToSettle(p, route) {
     assert(st.node === 's05', `恢复节点 ${st.node} ≠ s05`);
     assert(st.cash === 2200, `恢复现金 ${st.cash} ≠ 2200`);
     const txt = await p.evaluate(() => document.querySelector('#stage .copy').textContent);
-    assert(txt.includes('赵敏'), '恢复后画面不是 s05 内容');
+    assert(txt.includes('刘顺'), '恢复后画面不是 s05 内容');
 
     /* ?reset 清档 */
     await p.goto(`http://127.0.0.1:${PORT}/?reset=1`, { waitUntil: 'load' });
