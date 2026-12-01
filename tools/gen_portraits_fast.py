@@ -16,7 +16,9 @@ STYLE = ("flat illustration character bust portrait for a mobile narrative game,
 
 PROMPTS = {
     "p_tai": ("A dignified 80-year-old Chinese woman, white hair combed back, sharp bright eyes, wearing a dark red traditional jacket, "
-              "one hand resting on a porcelain rice bowl. Warm gold and deep red tones. " + STYLE),
+              "one hand resting on a porcelain rice bowl. Warm gold and deep red tones. "
+              "IMPORTANT: plain solid warm cream background only, absolutely NO scenery, no buildings, no courtyard, no props behind her, "
+              "empty cream paper background like other character portraits. " + STYLE),
     "p_chen": ("A capable Chinese woman in her forties, hair tied back, wearing a work apron with a front pocket, "
                "firm unsmiling expression, one hand holding a small folded paper slip. Terracotta tones. " + STYLE),
     "p_he": ("An 18-year-old Chinese boy with short hair, nervous apologetic expression, wearing a white waiter shirt, "

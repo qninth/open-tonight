@@ -3,8 +3,8 @@ const PUP = 'C:/Users/15/work/wave-promise/node_modules/puppeteer';
 const puppeteer = require(PUP);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const URLS = [
-  'http://120.78.2.102:7880/open-tonight/',
-  'https://qninth.github.io/open-tonight/',
+  'http://120.78.2.102:7880/open-tonight/?fast=1',
+  'https://qninth.github.io/open-tonight/?fast=1',
 ];
 
 (async () => {
