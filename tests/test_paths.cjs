@@ -22,14 +22,14 @@ const errors = [];
 function assert(cond, msg) { if (!cond) fails.push(msg); }
 
 const EXPECT = {
-  AAA: { cash: 4100, tier: '街坊认你了' },
-  AAB: { cash: 4340, tier: '有回头客' },
-  ABA: { cash: 4400, tier: '有回头客' },
-  ABB: { cash: 4640, tier: '街坊记住了' },
-  BAA: { cash: 3900, tier: '街坊认你了' },
-  BAB: { cash: 4140, tier: '有回头客' },
-  BBA: { cash: 4200, tier: '有回头客' },
-  BBB: { cash: 4440, tier: '街坊记住了' },
+  AAA: { cash: 4100, tier: '有回头客' },
+  AAB: { cash: 4340, tier: '街坊记住了' },
+  ABA: { cash: 4400, tier: '街坊认你了' },
+  ABB: { cash: 4640, tier: '有回头客' },
+  BAA: { cash: 3900, tier: '有回头客' },
+  BAB: { cash: 4140, tier: '街坊记住了' },
+  BBA: { cash: 4200, tier: '街坊认你了' },
+  BBB: { cash: 4440, tier: '有回头客' },
 };
 
 async function newGame(b) {

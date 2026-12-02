@@ -5,3 +5,5 @@ _payload.json
 deploy/nginx-eslsim.conf
 tools/imgkey*.txt
 tools/cheapkey.txt
+
+tests/_aiplay_key.txt

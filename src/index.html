@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- open-tonight v0.13.0 build: template (images inlined by build_html.py) -->
+<!-- open-tonight v0.13.1 build: template (images inlined by build_html.py) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -180,6 +180,7 @@ body{
 .mg.low .mg-fill{animation:mgpulse .5s infinite;}
 .mg.low .mg-timer{animation:mgpulse .5s infinite;}
 .mg.shake{animation:shake .35s;}
+.dish.done{opacity:.38;transform:scale(.94);pointer-events:none;}
 .mg-tray{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:44px;flex:1 1 auto;overflow-y:auto;align-content:flex-start;padding-bottom:2px;}
 .dish{display:flex;align-items:center;gap:6px;border:1.5px solid var(--ink);border-radius:10px;
   background:var(--paper);padding:4px 8px 4px 4px;touch-action:none;user-select:none;position:relative;cursor:grab;}
@@ -482,15 +483,20 @@ var MG_DEFS = {
       pat:{base:14, key:15, riskT:11, risk:[]}},
   g2:{title:'最后几盘，自己扛住', time:18, key:6,
       dishes:[['红烧鱼',1,'D4'],['四喜丸子',4,'D5'],['梅菜扣肉',6,'D6'],['清炒时蔬',8,'D7'],['八宝饭',10,'D8'],['酸辣汤',12,'D9']],
-      pat:{base:13, key:14, riskT:9, risk:[]}},
+      pat:{base:11, key:12, riskT:9, risk:[]}},
   g2a:{title:'有人替你接住火候', time:18, key:6,
       dishes:[['红烧鱼',1,'D4'],['梅菜扣肉',6,'D6'],['八宝饭',10,'D8'],['酸辣汤',12,'D9']],
-      pat:{base:15, key:16, riskT:11, risk:[]}}
+      pat:{base:13, key:14, riskT:10, risk:[]}}
 };
 var EXTRA_DISHES = [['小炒肉加菜',3,'D5'],['干锅花菜加菜',5,'D7'],['糖醋排骨加菜',11,'D4']];
+var SIGN_NAMES = {D4:'古法酱肉', D5:'菊花豆腐', D6:'秘制肘子'};
 function mgDefFor(key){
   var def = MG_DEFS[key];
   if(key === 'g2' && S.flags.backpay) def = MG_DEFS.g2a;
+  if(key === 'g2' && S.flags.menuSign){
+    def = JSON.parse(JSON.stringify(def));
+    def.dishes = def.dishes.map(function(d){ return SIGN_NAMES[d[2]] ? [SIGN_NAMES[d[2]], d[1], d[2]] : d; });
+  }
   if(!def.risk){ def.risk = []; }
   if(key === 'g1' && S.flags.coolerPaid){ def.risk = [1,2]; }
   else if(key === 'g2' && S.flags.menuFull){ def.risk = [8,10]; }
@@ -575,7 +581,8 @@ function renderGame(nd){
 
   var fill = wrap.querySelector('#mgF'), num = wrap.querySelector('#mgT');
   g.timer = setInterval(function(){
-    g.left--;
+    if(window.__mgHold) return;
+g.left--;
     var frac = Math.max(0, g.left/(def.time*10));
     fill.style.width = (frac*100)+'%';
     fill.style.background = frac<0.3 ? '#B4552D' : '#C9A15A';
@@ -620,10 +627,17 @@ function renderGame(nd){
   }, 100);
 }
 
+function collapseDone(){
+  document.querySelectorAll('.dish.done').forEach(function(d){
+    d.style.display = 'none';
+  });
+}
+
 function bindDrag(card, g){
   var startX=0, startY=0, moved=false;
   card.addEventListener('pointerdown', function(e){
     if(card.classList.contains('done')) return;
+    collapseDone();
     e.preventDefault();
     card.setPointerCapture(e.pointerId);
     startX=e.clientX; startY=e.clientY; moved=false;
@@ -668,6 +682,7 @@ function trayCardsDone(g, batch){
   }).length;
 }
 function revealBatch2(g){
+  collapseDone();
   [...document.querySelectorAll('#mgTray .dish')].forEach(function(c, i){
     if(c.dataset.batch === '2'){
       c.style.display = '';
@@ -684,12 +699,6 @@ function serve(card, td, g){
   if(td.dataset.t === card.dataset.t){
     card.classList.remove('sel');
     card.classList.add('done');
-    setTimeout(function(){
-      card.style.transition = 'opacity .25s, transform .25s';
-      card.style.opacity = '0';
-      card.style.transform = 'scale(.9)';
-      setTimeout(function(){ card.style.display = 'none'; }, 260);
-    }, 260);
     var name = card.querySelector('b').textContent;
     if(card.classList.contains('extra')){
       gain(120, td.dataset.t+' 号桌加菜签收', '客人当场现结 120 元。');
@@ -1244,7 +1253,7 @@ var NODES = {
   s01:{img:1, lines:[
     {t:'开席前，老太太把一张三十年前的收条拍在柜台上。'},
     {sp:'老太太', t:'"十二桌，我付过了。你师傅收的钱。"'},
-    {t:'落款是师傅的名字。这钱，早随他埋进了土里。'},
+    {t:'落款三个字：许立春。你师傅。这钱，早随他埋进了土里。'},
     {t:'后厨等钱买菜。你点开余额——3,000 元。'}
   ], btn:'继续'},
 
@@ -1545,7 +1554,8 @@ var NODES = {
     {t:'老太太把订席单翻过来，指尖点住合计栏。'},
     {sp:'老太太', t:'"结账。十二桌的钱，给人家结清楚——娃忙一晚上了。"'},
     {t:'你掏出收款码。手机一亮，到账声响，现金跳 +4,800。'},
-    {sp:'阿禾', t:'"十、十二桌，齐！"'}
+    {sp:'阿禾', t:'"十、十二桌，齐！"'},
+    {t:'她翻过那张收条——背面两个字：定金。她把它按在订席单上。账，两清。'}
   ], btn:'继续'},
 
   s32:{img:2, onEnter:function(){ pay(1600,'开席前备菜款','送货婶「开席前给你的这一批，清了。」'); }, lines:[
@@ -1932,7 +1942,7 @@ function resetState(){
 /* ---------- 结算页 ---------- */
 function renderSettle(){
   if(!S._settled){
-    S.rep = Math.max(0, (S.flags.menuSign ? 3 : 2) + (S.flags.refund ? 1 : 0) - (S.complaints || []).length);
+    S.rep = Math.max(0, (S.flags.menuSign ? 2 : 3) + (S.flags.refund ? 1 : 0) - (S.complaints || []).length);
     S._settled = 1;
     (S.complaints || []).forEach(function(t){
       S.ledger.push({a:0, t:t+' 号桌投诉', e:'等菜等到起身，口碑 −1。'});
@@ -1984,7 +1994,8 @@ function renderSettle(){
 
   box.innerHTML =
     '<div class="sh">今晚的账</div>'+
-    '<div class="sh2">第一夜 · 十二桌</div>'+
+    '<div class="sh2">第一夜 · 十二桌 · 口碑 '+S.rep+'</div>'+
+    '<div class="sh2" style="font-size:11px">'+tierWhy+'</div>'+
     '<div class="ledger">'+rows+
       '<div class="lrow total" style="animation-delay:'+(S.ledger.length*0.10)+'s">'+
         '<div class="top"><span class="t">期末现金</span><span class="a neg">= '+fmt(S.cash)+' 元</span></div>'+

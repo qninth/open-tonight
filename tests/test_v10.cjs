@@ -169,10 +169,10 @@ async function toG1(p) {
       hasRow: [...document.querySelectorAll('.lrow .t')].some(t => t.textContent.includes('号桌投诉')),
       tier: document.querySelector('.sblock .bv').textContent
     }));
-    /* 路线 A(付800)A(补货)A(结薪)：rep=2-1=1 → 今晚开起来了 */
-    assert(r.rep === 1, `投诉后口碑分 ${r.rep} ≠ 1（2−1）`);
+    /* 路线 A(付800)A(补货)A(结薪)：v13.1 急送=口碑3，rep=3-1=2 → 街坊认你了 */
+    assert(r.rep === 2, `投诉后口碑分 ${r.rep} ≠ 2（3−1）`);
     assert(r.hasRow, '账本缺投诉行');
-    assert(r.tier === '今晚开起来了', `口碑档 ${r.tier} 错`);
+    assert(r.tier === '街坊认你了', `口碑档 ${r.tier} 错`);
     await ctx.close();
   }
 
@@ -222,7 +222,7 @@ async function toG1(p) {
     await waitGame(p);
     const pb = await p.evaluate(() => window.__mg.patMax);
     /* 结薪路 g2=g2a（四盘：1/6/10/12），换菜+结薪：base15 → 150 */
-    assert(pb[1] === 150 && pb[10] === 150 && pb[6] === 160, `换菜+结薪路耐心 ${JSON.stringify(pb)} 错`);
+    assert(pb[1] === 130 && pb[10] === 130 && pb[6] === 140, `换菜+结薪路耐心 ${JSON.stringify(pb)} 错`);
     await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     await ctx.close();
   }
