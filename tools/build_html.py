@@ -55,7 +55,7 @@ for tok, name in DISHES.items():
 html = inline_token(html, "{{HERO}}", os.path.join(ROOT, "assets", "hero_c.jpg"),
                     (232, 224, 205), 320)
 
-WEBP_TOKENS = {"COIN": "yuan_coin_s.webp", "CASH": "cash_note_s.webp"}
+WEBP_TOKENS = {"COIN": "yuan_coin_s.webp", "CASH": "cash_note_s.webp", "DOOR": "cover_door_s.webp"}
 for tok, fn in WEBP_TOKENS.items():
     path = os.path.join(ROOT, "assets", fn)
     if os.path.exists(path):
