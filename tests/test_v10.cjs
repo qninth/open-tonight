@@ -289,8 +289,10 @@ async function toG1(p) {
     await p.setViewport({ width: 390, height: 844 });
     await p.goto('http://127.0.0.1:8943/', { waitUntil: 'load' });
     await p.waitForSelector('#cvStart'); await sleep(300);
-    const t0 = Date.now();
     await p.click('#cvStart'); await sleep(300);
+    const piOk0 = await p.$('#piOk');
+    if (piOk0) { await piOk0.click(); await sleep(300); }
+    const t0 = Date.now();
     const nadv = async (i) => {
       await p.waitForFunction(() => {
         const bs = document.querySelectorAll('#acts .btn');

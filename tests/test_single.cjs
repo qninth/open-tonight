@@ -23,6 +23,8 @@ function assert(c, m) { if (!c) fails.push(m); }
   await p.waitForSelector('#cvStart', { timeout: 10000 });
   await p.click('#cvStart');
   await sleep(600);
+  const piOk = await p.$('#piOk');
+  if (piOk) { await piOk.click(); await sleep(500); }
   const st = await p.evaluate(() => ({ node: S.node, powered: typeof go === 'function' }));
   assert((st.node === 's00p1' || st.node === 's00') && st.powered, `file:// 直开异常: ${JSON.stringify(st)}`);
   assert(errs.length === 0, `file:// 下报错: ${errs}`);
