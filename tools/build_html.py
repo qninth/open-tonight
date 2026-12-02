@@ -55,6 +55,24 @@ for tok, name in DISHES.items():
 html = inline_token(html, "{{HERO}}", os.path.join(ROOT, "assets", "hero_c.jpg"),
                     (232, 224, 205), 320)
 
+WEBP_TOKENS = {"COIN": "yuan_coin_s.webp", "CASH": "cash_note_s.webp"}
+for tok, fn in WEBP_TOKENS.items():
+    path = os.path.join(ROOT, "assets", fn)
+    if os.path.exists(path):
+        b64 = base64.b64encode(open(path, "rb").read()).decode()
+    else:
+        from PIL import Image
+        import io
+        im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+        buf = io.BytesIO(); im.save(buf, "WEBP")
+        b64 = base64.b64encode(buf.getvalue()).decode()
+        print(f"!! placeholder used for {tok}")
+    t = "{{%s}}" % tok
+    if t not in html:
+        print(f"!! token {t} not found in template")
+        sys.exit(1)
+    html = html.replace(t, "data:image/webp;base64," + b64)
+
 if "{{" in html:
     print("!! unresolved tokens remain")
     sys.exit(1)

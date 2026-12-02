@@ -93,9 +93,9 @@ function extractJson(txt) {
     const cf = getComputedStyle(document.getElementById('confirm')).display !== 'none';
     return {
       node: dbg.node, cash: dbg.cash, rep: dbg.rep, staff: dbg.helpers, settled: !!dbg._settled,
-      copy: copy ? copy.innerText.replace(/\n+/g, ' / ').slice(0, 220) : '',
+      copy: copy ? copy.innerText.replace(/\n+/g, ' / ').slice(0, 460) : '',
       btns: bs, confirm: cf,
-      ledger: (dbg.ledger || []).slice(-4).map(l => (l.t || '') + (l.v > 0 ? ' +' : ' ') + l.v)
+      ledger: (dbg.ledger || []).slice(-4).map(l => (l.t || '') + ' ' + (l.a > 0 ? '+' : '') + l.a + ' 元')
     };
   });
 
@@ -195,6 +195,7 @@ function extractJson(txt) {
       const bs = document.querySelectorAll('#acts .btn');
       return bs.length > 0 && [...bs].some(x => x.onclick);
     }, { timeout: 9000 }).catch(() => {});
+    await sleep(320);
     let s = await snap();
     if (!s.btns.length) {
       await sleep(1500);
@@ -216,7 +217,7 @@ function extractJson(txt) {
       break;
     }
     if (s.btns.length === 1) {
-      trace.push('- ' + s.node + ' ' + s.copy.slice(0, 70) + (s.btns[0].match(/^[0-9]+\. (.+)/) || [, ''])[1]);
+      trace.push('- ' + s.node + ' ' + s.copy.slice(0, 200) + (s.btns[0].match(/^[0-9]+\. (.+)/) || [, ''])[1]);
       await p.evaluate(() => { const bs = [...document.querySelectorAll('#acts .btn')]; bs[bs.length - 1].click(); });
       await sleep(150);
     } else {
@@ -227,7 +228,7 @@ function extractJson(txt) {
         '\n只回 JSON：{"choice":<选项序号>,"reason":"一句话理由"}', 250));
       if (!ans) { abortReason = '剧情决策API失败'; break; }
       const idx = Math.max(1, Math.min(s.btns.length, parseInt(ans.choice) || 1));
-      trace.push('**决定** ' + s.node + ' ' + s.copy.slice(0, 50) + ' → 选[' + s.btns[idx - 1] + ']（' + ((ans && ans.reason) || '-') + '）');
+      trace.push('**决定** ' + s.node + ' ' + s.copy.slice(0, 120) + ' → 选[' + s.btns[idx - 1] + ']（' + ((ans && ans.reason) || '-') + '）');
       await p.evaluate((k) => { const bs = [...document.querySelectorAll('#acts .btn')]; bs[k - 1].click(); }, idx);
       await sleep(250);
     }
