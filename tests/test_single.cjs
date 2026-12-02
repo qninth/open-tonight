@@ -24,7 +24,7 @@ function assert(c, m) { if (!c) fails.push(m); }
   await p.click('#cvStart');
   await sleep(600);
   const st = await p.evaluate(() => ({ node: S.node, powered: typeof go === 'function' }));
-  assert(st.node === 's00' && st.powered, `file:// 直开异常: ${JSON.stringify(st)}`);
+  assert((st.node === 's00p1' || st.node === 's00') && st.powered, `file:// 直开异常: ${JSON.stringify(st)}`);
   assert(errs.length === 0, `file:// 下报错: ${errs}`);
   await b.close();
   if (fails.length) { console.log('FAILED:'); fails.forEach(f => console.log(' ✗ ' + f)); process.exit(1); }

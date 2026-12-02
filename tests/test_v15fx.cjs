@@ -20,7 +20,7 @@ const fails = []; const assert=(c,m)=>{ if(!c) fails.push(m); };
     await p.evaluate(k=>{const bs=[...document.querySelectorAll('#acts .btn')];(k===-1||k===undefined?bs[bs.length-1]:bs[k]).click();}, i===undefined?-1:i);
     await sleep(150);
   };
-  for (let i=0;i<3;i++) await adv();
+  for (let i=0;i<6;i++) await adv();
   // 选项屏：金额徽标
   const px = await p.evaluate(()=>[...document.querySelectorAll('#acts .btn .sub b.px')].map(e=>e.textContent));
   assert(px.length >= 2, '选项金额徽标未渲染: ' + JSON.stringify(px));

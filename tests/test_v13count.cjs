@@ -29,7 +29,7 @@ const assert = (c, m) => { if (!c) fails.push(m); };
     await p.evaluate(k => { const bs = [...document.querySelectorAll('#acts .btn')]; (k === -1 ? bs[bs.length - 1] : bs[k]).click(); }, i === undefined ? -1 : i);
     await sleep(110);
   };
-  for (let i = 0; i < 3; i++) await adv();       // -> s03
+  for (let i = 0; i < 6; i++) await adv();       // -> s03
   await adv(0);                                  // 选 A
   await adv(); await adv();                      // -> s04x
   await p.waitForFunction(() => !!window.__mg, { timeout: 8000 });

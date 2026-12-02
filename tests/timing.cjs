@@ -65,21 +65,20 @@ const srv = http.createServer((req, res) => {
     await sleep(600);
   };
 
-  for (let i = 0; i < 3; i++) await readAdvance();
-  await readAdvance(0);
-  await readAdvance();
-  await readAdvance();
-  await playGame();
-  for (let i = 0; i < 4; i++) await readAdvance();
-  await readAdvance(0);
-  await readAdvance();
-  for (let i = 0; i < 4; i++) await readAdvance();
-  await readAdvance(0);
-  await readAdvance();
-  for (let i = 0; i < 5; i++) await readAdvance();
-  await readAdvance(1); // s18c 不接
-  await playGame();
-  for (let i = 0; i < 17; i++) await readAdvance();
+  // 动态走位：按节点名推进，遇到小游戏就玩，遇到选择按「合理玩家」选项
+  for (let i = 0; i < 80; i++) {
+    const node = await p.evaluate(() => (window.otDebug() || {}).node);
+    if (node === 'settle') break;
+    if (node === 'g1' || node === 'g2') { await playGame(); continue; }
+    const isChoice = await p.evaluate(() => { const n = (window.otDebug() || {}).node; const d = NODES[n]; return !!(d && d.choice); });
+    let idx = -1;
+    if (isChoice) {
+      if (node === 's18c') idx = 1;              // 不接加单
+      else if (node === 'q1' || node === 'q2' || node === 'q3') idx = 0;  // 出正确证据
+      else idx = 0;                              // 其余选择取首项
+    }
+    await readAdvance(idx);
+  }
   await sleep(3000); // 结算阅读
   const secs = Math.round((Date.now() - t0) / 1000);
   console.log('== 阅读节奏整局耗时: ' + Math.floor(secs / 60) + '分' + (secs % 60) + '秒');

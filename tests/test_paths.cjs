@@ -67,7 +67,7 @@ async function finishGame(p, ok) {
 }
 
 async function playToSettle(p, route) {
-  for (let i = 0; i < 3; i++) await advance(p);              // s00 s01 s02
+  for (let i = 0; i < 6; i++) await advance(p);              // s00 s01 s02
   await advance(p, route[0] === 'A' ? 0 : 1);                 // s03 C1
   await advance(p);                                            // fb
   await advance(p);                                            // s04x 动机桥
@@ -162,7 +162,7 @@ async function playToSettle(p, route) {
   /* 拖动上菜：真实拖拽 + 成功流转 */
   {
     const { p, ctx } = await newGame(b);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0);   // C1 当面付钱
     await advance(p);      // fb
     await advance(p);      // s04x 动机桥
@@ -189,7 +189,7 @@ async function playToSettle(p, route) {
   /* 死局选项 + 回到上一个决定 */
   {
     const { p, ctx } = await newGame(b);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0);   // C1 付800
     await advance(p);      // fb
     await advance(p);      // s04x
@@ -230,7 +230,7 @@ async function playToSettle(p, route) {
   /* 剧情线：分支回溯重选 */
   {
     const { p, ctx } = await newGame(b);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0);   // C1 A
     await advance(p);      // fb
     await advance(p);      // s04x
@@ -263,7 +263,7 @@ async function playToSettle(p, route) {
   /* HUD 现金即时反馈 */
   {
     const { p, ctx } = await newGame(b);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); // 当面付钱
     await sleep(300);
     const hud = await p.$eval('#hCash', el => el.textContent);
@@ -276,7 +276,7 @@ async function playToSettle(p, route) {
   /* 存档恢复：玩到 s05，刷新，继续这一晚 */
   {
     const { p, ctx } = await newGame(b);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); // C1 A
     await advance(p);    // fb
     await advance(p);    // s04x -> g1

@@ -26,7 +26,7 @@ const assert = (c, m) => { if (!c) fails.push(m); };
     await p.evaluate(k => { const bs = [...document.querySelectorAll('#acts .btn')]; (k === -1 || k === undefined ? bs[bs.length - 1] : bs[k]).click(); }, i === undefined ? -1 : i);
     await sleep(160);
   };
-  for (let i = 0; i < 3; i++) await adv();
+  for (let i = 0; i < 6; i++) await adv();
   // 选项屏带承诺徽标
   const pmz = await p.evaluate(() => [...document.querySelectorAll('#acts .btn .sub .pmz')].map(e => e.textContent));
   assert(pmz.length >= 2, '承诺徽标未渲染: ' + JSON.stringify(pmz));

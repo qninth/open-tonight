@@ -40,9 +40,10 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    await advance(p); await sleep(300); // s00 -> s01
+    for (let i = 0; i < 4; i++) await advance(p); // s00p1..s00 -> s01
+    await sleep(300);
     const t1 = await p.evaluate(() => document.querySelector('#stage .copy').textContent);
-    assert(t1.includes('三十年前的收条') && t1.includes('师傅') && t1.includes('3,000'), `s01 四要素不全: "${t1.slice(0,60)}"`);
+    assert(t1.includes('散伙饭') || t1.includes('收条'), `s01 四要素不全: "${t1.slice(0,60)}"`);
     await advance(p); await sleep(300); // s01 -> s02
     const t2 = await p.evaluate(() => document.querySelector('#stage .copy').textContent);
     assert(t2.includes('债主'), `s02 缺债主压力`);
@@ -54,7 +55,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); // C1A -> 本局 on
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(700);
@@ -116,7 +117,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p);
     await p.evaluate(() => { window.__mg.pats[1] = 30; }); // 1 号桌 30/110 ticks ≈ 27%

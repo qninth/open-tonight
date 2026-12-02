@@ -43,7 +43,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p); // C1A fb s04x
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);
@@ -62,7 +62,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);
@@ -83,7 +83,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p); // s00-s02
+    for (let i = 0; i < 6; i++) await advance(p); // s00-s02
     let st = await p.evaluate(() => window.otDebug());
     assert((st.log || []).length >= 3, `log 记录 ${st.log.length} < 3`);
     // 打开记录面板
@@ -124,7 +124,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); // C1 A
     const treeMark = await p.evaluate(() => localStorage.getItem('ot_tree'));
     assert(treeMark && treeMark.includes('"a"'), `ot_tree 未标记 a: ${treeMark}`);
@@ -150,7 +150,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);

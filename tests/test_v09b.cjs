@@ -44,7 +44,7 @@ function inView(sel) {
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p);
     // 上菜中打开记录
@@ -95,7 +95,7 @@ function inView(sel) {
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);
@@ -113,7 +113,7 @@ function inView(sel) {
     await p.click('#jYes');
     await sleep(400);
     const afterNodes = await p.evaluate(() => (window.otDebug().log || []).map(e => e.node));
-    assert(afterNodes[0] === 's00' && beforeNodes[0] === 's00', '共同前缀 s00 丢失');
+    assert(afterNodes[0] === 's00p1' && beforeNodes[0] === 's00p1', '共同前缀 s00p1 丢失');
     assert(!afterNodes.includes('s10'), '回溯后旧路线 s10 仍在 log');
     assert(afterNodes.every(n => beforeNodes.includes(n)), '回溯后出现了前缀之外的多余记录');
     await advance(p, 1); await advance(p); // 新路线 C2B + fb
@@ -126,7 +126,7 @@ function inView(sel) {
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); // C1 A（本局选中=绿）
     // 直接开局中开树：a=on 本局，b=灰
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
@@ -159,7 +159,7 @@ function inView(sel) {
     });
     await sleep(400);
     const nodeStill = await p.evaluate(() => window.otDebug().node);
-    assert(nodeStill === 's00', `本局未到却被跳转: ${nodeStill}`);
+    assert(nodeStill === 's00p1', `本局未到却被跳转: ${nodeStill}`);
     await p.evaluate(() => document.getElementById('mapClose').click());
     await sleep(400);
     await ctx.close();
@@ -169,7 +169,7 @@ function inView(sel) {
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);
@@ -195,7 +195,7 @@ await advance(p); await advance(p); await advance(p); // d1a->d1b->d1c->dead1
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0);
     await p.goto('http://127.0.0.1:8940/?fast=1', { waitUntil: 'load' });
     await sleep(400);
@@ -222,7 +222,7 @@ await advance(p); await advance(p); await advance(p); // d1a->d1b->d1c->dead1
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0);
     const vis1 = await p.evaluate(inView, '#logBtn');
     assert(vis1, '记录按钮不在视口');

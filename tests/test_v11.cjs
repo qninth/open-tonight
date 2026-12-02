@@ -34,7 +34,7 @@ async function advance(p, i) {
 async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { timeout: 9000 }); }
 async function toG1(p) {
   await p.click('#cvStart'); await sleep(250);
-  for (let i = 0; i < 3; i++) await advance(p);
+  for (let i = 0; i < 6; i++) await advance(p);
   await advance(p, 0); await advance(p); await advance(p);
   await waitGame(p);
 }
@@ -46,11 +46,11 @@ async function toG1(p) {
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    await advance(p); // s00 -> s01
+    for (let i = 0; i < 4; i++) await advance(p); // s00p1..s00 -> s01
     await sleep(300);
     const txt = await p.evaluate(() => document.querySelector('#stage .copy').textContent);
-    assert(txt.includes('三十年前的收条'), 's01 缺收条钩子');
-    assert(txt.includes('师傅收的钱'), 's01 缺师傅签名点');
+    assert(txt.includes('散伙饭'), 's01 缺收条钩子');
+    assert(txt.includes('收条拍在柜上'), 's01 缺师傅签名点');
     await ctx.close();
   }
 
@@ -58,7 +58,7 @@ async function toG1(p) {
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(400);
     for (let i = 0; i < 4; i++) await advance(p);
@@ -103,7 +103,7 @@ async function toG1(p) {
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(400);
     for (let i = 0; i < 4; i++) await advance(p);

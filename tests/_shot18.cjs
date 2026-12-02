@@ -1,0 +1,23 @@
+const PUP = 'C:/Users/15/work/wave-promise/node_modules/puppeteer';
+const puppeteer = require(PUP);
+const http = require('http'); const fs = require('fs'); const path = require('path');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ROOT = path.join(__dirname, '..');
+const srv = http.createServer((req,res)=>{ res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}); res.end(fs.readFileSync(path.join(ROOT,'index.html'))); }).listen(8968);
+(async () => {
+  const b = await puppeteer.launch({headless:'new',args:['--no-sandbox']});
+  const p = await b.newPage();
+  await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+  await p.goto('http://127.0.0.1:8968/?fast=1',{waitUntil:'load'});
+  await p.waitForSelector('#cvStart'); await sleep(400);
+  await p.click('#cvStart'); await sleep(700);
+  await p.screenshot({path: path.join(__dirname,'shot_fb1.png')});
+  await p.evaluate(()=>window.otGoto('s00p3')); await sleep(900);
+  await p.screenshot({path: path.join(__dirname,'shot_fb3.png')});
+  await p.evaluate(()=>window.otGoto('s00')); await sleep(900);
+  await p.screenshot({path: path.join(__dirname,'shot_today.png')});
+  await p.evaluate(()=>window.otGoto('s02')); await sleep(700);
+  await p.screenshot({path: path.join(__dirname,'shot_notice.png')});
+  console.log('SHOT18_DONE');
+  await b.close(); srv.close();
+})();

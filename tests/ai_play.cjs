@@ -107,7 +107,10 @@ function extractJson(txt) {
     const pats = {};
     dishes.forEach(d => { if (g.pats && g.pats[d.t] !== undefined) pats[d.t] = Math.ceil(g.pats[d.t] / 10) + '秒'; });
     const urges = [...document.querySelectorAll('.mt.urge')].map(m => m.dataset.t);
-    return { title: document.querySelector('.mg-title') ? document.querySelector('.mg-title').textContent : '', dishes, pats, urges };
+    const pb = document.getElementById('mgPromise');
+    const promise = pb && getComputedStyle(pb).display !== 'none' ? pb.textContent : '';
+    const promTables = [...document.querySelectorAll('.mt.promise')].map(m => m.dataset.t);
+    return { title: document.querySelector('.mg-title') ? document.querySelector('.mg-title').textContent : '', dishes, pats, urges, promise, promTables };
   });
   const hold = v => p.evaluate(x => { window.__mgHold = x; }, v);
 
@@ -159,7 +162,9 @@ function extractJson(txt) {
         const dishLines = cur.dishes.map(d => d.t + '号桌←' + d.name).join('；');
         const patLines = Object.keys(cur.pats).map(t => t + '号桌剩' + cur.pats[t]).join('，');
         const ans = extractJson(await curlAsk(
-          '上菜小游戏（把菜盘拖到对应桌号）。每桌有耐心倒计时（10秒=1格），耐心归零=投诉扣口碑；红条桌=快掀桌（重点桌归零=直接失败）。刚上菜的盘会自动收走。\n当前待上：' + dishLines +
+          '上菜小游戏（把菜盘拖到对应桌号）。每桌有耐心倒计时（10秒=1格），耐心归零=投诉扣口碑；红条桌=快掀桌（重点桌归零=直接失败）。刚上菜的盘会自动收走。\n' +
+          (cur.promise ? '本局承诺：' + cur.promise + '（带“诺”角标的桌：' + (cur.promTables || []).join(',') + '）\n' : '') +
+          '当前待上：' + dishLines +
           '\n各桌耐心：' + (patLines || '未显示') + (cur.urges && cur.urges.length ? '\n⚠催菜桌：' + cur.urges.join(',') : '') +
           '\norder 只放纯数字桌号（"1"、"6"），不要带号桌字样。\n只回 JSON：{"order":["1","6"],"reason":"一句话策略"}', 200));
         if (!ans) { abortReason = '上菜决策API失败'; break; }
@@ -213,6 +218,10 @@ function extractJson(txt) {
       });
       trace.push('**终态** 现金 ' + final.cash + ' · 口碑 ' + final.rep + ' · 人手 ' + final.staff + ' · 成就 ' + JSON.stringify(final.ach) + (final.settleLine ? '｜' + final.settleLine : ''));
       if (final.ledgerRows && final.ledgerRows.length) trace.push('**结算页逐笔** ' + final.ledgerRows.join(' | '));
+      const duelRow = await p.evaluate(() => { const d = document.querySelector('.duelrow'); return d ? d.textContent.trim() : ''; });
+      if (duelRow) trace.push('**结算页对峙** ' + duelRow);
+      const prows = await p.evaluate(() => [...document.querySelectorAll('.prow')].map(e => e.textContent.trim()));
+      if (prows.length) trace.push('**结算页承诺** ' + prows.join(' | '));
       over = true;
       break;
     }

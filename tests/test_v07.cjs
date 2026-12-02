@@ -44,7 +44,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
   /* 1. 常规失败 → 回到上一个决定（=最近经过的决定 s03） */
   {
     const { p, ctx } = await newGame(b);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p); // C1A fb s04x
     await waitGame(p);
     await p.evaluate(() => window.otFinishGame(false));
@@ -75,7 +75,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
   /* 2. 剧情线：取消保留进度 */
   {
     const { p, ctx } = await newGame(b);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     await advance(p); // s05
@@ -97,7 +97,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
   /* 3. 死局 → 从头再来 */
   {
     const { p, ctx } = await newGame(b);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);
@@ -127,7 +127,7 @@ await advance(p); await advance(p); await advance(p); // -> dead1
   {
     const { p, ctx } = await newGame(b);
     // 走 A A 到 s14 前
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);

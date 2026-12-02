@@ -35,7 +35,7 @@ async function advance(p, i) {
 async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { timeout: 8000 }); }
 async function toG1(p) {
   await p.click('#cvStart'); await sleep(250);
-  for (let i = 0; i < 3; i++) await advance(p);
+  for (let i = 0; i < 6; i++) await advance(p);
   await advance(p, 0); await advance(p); await advance(p);
   await waitGame(p);
 }
@@ -213,7 +213,7 @@ async function toG1(p) {
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 1); await advance(p); await advance(p); // C1B 签字
     await waitGame(p);
     const pa = await p.evaluate(() => window.__mg.patMax);
@@ -262,7 +262,7 @@ async function toG1(p) {
   {
     const { p, ctx } = await newGame(b);
     await p.click('#cvStart'); await sleep(250);
-    for (let i = 0; i < 3; i++) await advance(p);
+    for (let i = 0; i < 6; i++) await advance(p);
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);
@@ -300,8 +300,8 @@ async function toG1(p) {
       await p.evaluate((k) => { const bs = [...document.querySelectorAll('#acts .btn')]; (k === undefined || k === -1 ? bs[bs.length - 1] : bs[k]).click(); }, i);
       await sleep(120);
     };
-    for (let i = 0; i < 3; i++) await nadv();
-    await nadv(0); await nadv(); await nadv();
+    for (let i = 0; i < 6; i++) await nadv();
+    await nadv(0); await nadv(); await nadv(); await nadv();
     await p.waitForFunction(() => !!window.__mg, { timeout: 8000 });
     await sleep(1500); // 模拟开局观察
     await p.evaluate(() => window.otFinishGame(true)); await sleep(500);

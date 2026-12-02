@@ -59,7 +59,7 @@ async function run(b, width, height) {
   };
   // 状态1：长文本屏 s01/s02
   await checkState(p, `${width}px 开场长文`);
-  await adv(); await adv(); await adv(); // s00->s01->s02->s03
+  for (let i = 0; i < 6; i++) await adv(); // s00p1..s02 -> s03
   // 状态2：选择屏 s03（选项出现）
   await p.waitForFunction(() => document.querySelectorAll('#acts .btn').length === 2, { timeout: 8000 });
   await sleep(200);
@@ -79,7 +79,13 @@ async function run(b, width, height) {
   await p.waitForFunction(() => !!window.__mg, { timeout: 9000 });
   await p.evaluate(() => window.otFinishGame(true)); await sleep(400);
   // 状态4：结算页（长账本）
-  for (let i = 0; i < 17; i++) await adv();
+  for (let i = 0; i < 40; i++) {
+    const node = await p.evaluate(() => window.otDebug().node);
+    if (node === 'settle') break;
+    const isQ = (node === 'q1' || node === 'q2' || node === 'q3');
+    await p.evaluate(k => { const b = [...document.querySelectorAll('#acts .btn')]; if (b.length) (b[k] || b[b.length - 1]).click(); }, isQ ? 0 : 999);
+    await sleep(140);
+  }
   await sleep(600);
   await checkState(p, `${width}px 结算页`);
   // 状态5：图鉴面板打开时，工具条仍在其上方之外（面板为覆盖层，可接受），关闭后回原场景

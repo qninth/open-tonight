@@ -26,7 +26,7 @@ const assert = (c, m) => { if (!c) fails.push(m); };
     await p.evaluate(k => { const bs = [...document.querySelectorAll('#acts .btn')]; (k === -1 || k === undefined ? bs[bs.length - 1] : bs[k]).click(); }, i === undefined ? -1 : i);
     await sleep(150);
   };
-  for (let i = 0; i < 3; i++) await adv();
+  for (let i = 0; i < 6; i++) await adv();
   await adv(0); await adv(); await adv();
   await p.waitForFunction(() => !!window.__mg, { timeout: 8000 }); await sleep(800);
 
