@@ -68,7 +68,13 @@ function inView(sel) {
     for (let i = 0; i < 5; i++) await advance(p);
     await advance(p, 1); // s18c 不接加单
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
-    for (let i = 0; i < 17; i++) await advance(p);
+    for (let i = 0; i < 40; i++) {
+      const node = await p.evaluate(() => window.otDebug().node);
+      if (node === 'settle') break;
+      const isQ = (node === 'q1' || node === 'q2' || node === 'q3');
+      await p.evaluate(k => { const b = [...document.querySelectorAll('#acts .btn')]; if (b.length) (b[k] || b[b.length - 1]).click(); }, isQ ? 0 : 999);
+      await sleep(140);
+    }
     await sleep(600);
     const settleLog = await p.evaluate(() => {
       const lg = window.otDebug().log || [];

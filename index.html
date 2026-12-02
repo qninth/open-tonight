@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- open-tonight v0.16.0 build: template (images inlined by build_html.py) -->
+<!-- open-tonight v0.17.0 build: template (images inlined by build_html.py) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -76,6 +76,17 @@ body.mgmode #delta{top:auto;bottom:12px;}
 .prow.ok .pmark{color:#2E7D45;}
 .prow.no .pmark{color:#B4552D;}
 .prow .ptail{font-size:11px;color:var(--muted);flex:1 1 100%;}
+.cardfx{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) rotate(-3deg) scale(1.5);
+  z-index:96;pointer-events:none;background:#FBF6EA;border:2.5px solid #B4552D;border-radius:10px;
+  padding:12px 26px;font-size:20px;font-weight:900;color:#A23414;letter-spacing:3px;
+  box-shadow:0 12px 34px rgba(60,30,15,.34);opacity:0;
+  animation:cardHit .9s cubic-bezier(.2,1.2,.4,1) forwards;}
+@keyframes cardHit{0%{transform:translate(-50%,-50%) rotate(-3deg) scale(1.5);opacity:0}
+  22%{transform:translate(-50%,-50%) rotate(-3deg) scale(1.02);opacity:1}
+  70%{opacity:1}
+  100%{transform:translate(-50%,-50%) rotate(-3deg) scale(.96);opacity:0}}
+.mg-promise{display:none;margin:2px 0 4px;text-align:center;font-size:12px;font-weight:700;color:#8A5A0B;
+  background:rgba(201,147,59,.13);border:1px dashed rgba(201,147,59,.5);border-radius:6px;padding:3px 8px;}
 #delta .micon{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;font-size:11px;font-weight:800;color:#8A5A0B;background:radial-gradient(circle at 34% 28%,#FFEFB8,#EDC25A 52%,#B8862A);box-shadow:0 1px 3px rgba(120,80,10,.35);font-style:normal;}
 #delta.neg .micon{color:#5E2A1B;background:radial-gradient(circle at 34% 28%,#F3D2C6,#C97B62 52%,#8C4B36);}
 #delta.pop{animation:deltaPop .4s cubic-bezier(.2,1.4,.4,1);}
@@ -460,7 +471,7 @@ var FAST = /[?&]fast/.test(location.search);
 var S = {
   cash: 3000, helpers: 2, rep: 0,
   flags: {coolerPaid:0, debtPromise:0, menuFull:0, menuSign:0, backpay:0, refund:0},
-  promises: [],
+  promises: [], duelMisses: 0,
   ledger: [{a:3000, t:'开门余额', e:'「十二桌，一个都没退。」'}],
   entered: {},
   history: [],
@@ -542,6 +553,7 @@ var SFX = (function(){
     stamp: function(){ tone(96, 0.13, 'sine', 0.2); noise(0.1, 0.16, 420, 0.8); },
     fail: function(){ tone(196, 0.16, 'sawtooth', 0.06); tone(147, 0.2, 'sawtooth', 0.05, 0.12); },
     rise: function(){ tone(523, 0.09, 'triangle', 0.09); tone(659, 0.09, 'triangle', 0.09, 0.1); tone(784, 0.12, 'triangle', 0.1, 0.2); tone(1568, 0.1, 'triangle', 0.08, 0.46); },
+    applause: function(){ noise(0.3, 0.05, 900, 0.4); noise(0.3, 0.09, 1100, 0.5); noise(0.34, 0.13, 1300, 0.6); },
     isMuted: function(){ return muted; },
     toggle: function(){ muted = !muted; try{ localStorage.setItem('ot_mute', muted ? '1' : '0'); }catch(e){} return muted; }
   };
@@ -785,11 +797,13 @@ function renderGame(nd){
     '<div class="mg-bar"><div class="mg-fill" id="mgF"></div></div>'+
     '<div class="mg-grid" id="mgGrid"></div>'+
     '<div class="mg-tray" id="mgTray"></div>'+
+    '<div class="mg-promise" id="mgPromise"></div>'+
     '<div class="mg-hint">拖动菜盘放到对应桌号 · 也可以先点菜，再点桌</div>'+
     '<div class="mg-msg"></div>';
   stage.appendChild(wrap);
   var myPr = (S.promises || []).filter(function(pr){ return pr.game === nd.game && pr.done === undefined; })[0];
-  if(myPr){ setTimeout(function(){ mgMsg('今晚的承诺：' + myPr.label); }, 700); }
+  var prBar = wrap.querySelector('#mgPromise');
+  if(myPr && prBar){ prBar.textContent = '诺：' + myPr.label; prBar.style.display = 'block'; }
 
   var grid = wrap.querySelector('#mgGrid');
   var g = {def:def, gameKey:nd.game, left:def.time*10, served:0, sel:null, timer:null, combo:0, hov:null,
@@ -995,10 +1009,11 @@ function serve(card, td, g){
   }
 }
 
+var _prToasted = {};
 function promiseToast(){
-  var prs = (S.promises || []).filter(function(pr){ return pr.done !== undefined && !pr._toasted; });
+  var prs = (S.promises || []).filter(function(pr){ return pr.done !== undefined && !_prToasted[pr.label]; });
   if(!prs.length) return;
-  prs.forEach(function(pr){ pr._toasted = 1; });
+  prs.forEach(function(pr){ _prToasted[pr.label] = 1; });
   var ok = prs.filter(function(pr){ return pr.done; }).length;
   var t = document.createElement('div');
   t.className = 'achtoast';
@@ -1014,12 +1029,20 @@ function settlePromises(key, g, success){
     if(pr.game !== key || pr.done !== undefined) return;
     if(pr.type === 'first'){
       pr.done = !!(g && g.firstServe && pr.tables.indexOf(g.firstServe) >= 0);
+      if(!pr.done && g && g.firstServe){ pr.why = '首盘先上了 ' + g.firstServe + ' 号桌'; }
     } else if(pr.type === 'nocomplaint'){
       pr.done = !!success && pr.tables.every(function(t){
         return g && g.servedTables && g.servedTables[t] && (S.complaints || []).indexOf(t) < 0;
       });
+      if(!pr.done){
+        var bad = pr.tables.filter(function(t){
+          return !(g && g.servedTables && g.servedTables[t]) || (S.complaints || []).indexOf(t) >= 0;
+        });
+        pr.why = bad.length ? bad.map(function(t){ return t + ' 号桌没等到'; }).join('，') : '盘子没端稳';
+      }
     } else if(pr.type === 'allserved'){
       pr.done = pr.tables.every(function(t){ return g && g.servedTables && g.servedTables[t]; });
+      if(!pr.done){ pr.why = '加菜有盘没上'; }
     }
   });
   save();
@@ -1188,7 +1211,7 @@ function renderDeath(nd){
     '<div class="death-et">结局 · 合作愉快</div>'+
     '<div class="death-copy">你把十二桌，转给了福满楼。<br>第二天，回春楼的门板上，贴出一张转让纸。<br>刘顺在电话里说：合作愉快。</div>'+
     '<div class="death-stats">'+
-      '<div><b>+960</b><span>介绍费</span></div>'+
+      '<div><b>+6000</b><span>包桌定金</span></div>+'
       '<div><b>0</b><span>口碑</span></div>'+
       '<div><b>转让</b><span>回春楼</span></div>'+
     '</div>';
@@ -1664,10 +1687,10 @@ var NODES = {
   ], btn:'继续'},
 
   s12:{img:6, lines:[
-    {t:'前领班陈姐接住托盘。她从围裙口袋里，抽出一张工资条。'},
+    {t:'陈姐接住托盘，从围裙口袋抽出工资条。'},
     {note:'欠 600 ｜ 经手：师傅 ｜ 揣了两年', nt:'工资条'},
     {sp:'陈姐', t:'"他跑了十趟。你冲谁嚷？阿禾，空盘给我。"'},
-    {t:'她把工资条转向你。'}
+    {t:'她把工资条转向你——师傅签名的尾笔，洇着个月牙墨团。'}
   ], btn:'继续'},
 
   s13:{img:6, lines:[
@@ -1721,12 +1744,12 @@ var NODES = {
   s17:{img:2, linesFn:function(){
     if(S.flags.menuFull) return [
       {t:'西街铺的送货筐落地。阿禾把急送联插回夹板。'},
-      {t:'筐沿夹着送货婶的账：这一批，1,600。'},
+      {t:'筐沿夹着开席前的旧账：备的那批，1,600。'},
       {t:'鱼出锅时，尾巴还在冒热气。'}
     ];
     return [
       {t:'阿禾翻过换菜单，掀开锅盖。'},
-      {t:'案角压着送货婶的账：这一批，1,600。'},
+      {t:'案角压着开席前的旧账：备的那批，1,600。'},
       {t:'酱肉切开，热汁顺着刀背淌进盘里。'}
     ];
   }, btn:'继续'},
@@ -1822,20 +1845,59 @@ var NODES = {
     {t:'刘顺把转席单拍到报纸上。'},
     {sp:'刘顺', t:'"汤做成花也没用。老姐姐的字，白纸黑字。福满楼十二桌留好了——我带路。"'},
     {t:'他拖开一把椅子。满堂只响这一下。'}
-  ], btn:'继续'},
+  ], btn:'出牌', next:'q1'},
 
-  s27:{img:6, lines:[
-    {t:'老太太把自己的订席单贴到转席单旁。'},
-    {t:'真签名旁洇着月牙形墨团；转席单上，连那弯月牙都是印刷的网点。'},
+  q1:{img:6, lines:[
+    {t:'满堂眼睛都在你身上。这一打，出哪张？'}
+  ], btn:'选证据', choice:{
+    a:{label:'月牙墨团', sub:'师傅签名尾笔的月牙', fb:'s27', apply:function(){}},
+    b:{label:'县报头名', sub:'三十年前的报道', fb:'m1', apply:function(){ missDuel(); }},
+    c:{label:'寿碗', sub:'老太太的碗', fb:'m1', apply:function(){ missDuel(); }}
+  }},
+
+  m1:{img:6, lines:[
+    {t:'你话没落稳，刘顺把单子一收："报名片，救不了你的席。"'},
+    {t:'老太太冷眼看着，把订席单推到你手边。'}
+  ], btn:'继续', next:'s27'},
+
+  q2:{img:6, lines:[
+    {t:'他还在笑。第二打——货是谁改的？'}
+  ], btn:'选证据', choice:{
+    a:{label:'派货联', sub:'改派去向写得清楚', fb:'s28', apply:function(){}},
+    b:{label:'急送联', sub:'今天的进货单', fb:'m2', apply:function(){ missDuel(); }},
+    c:{label:'工资条', sub:'陈姐的欠条', fb:'m2', apply:function(){ missDuel(); }}
+  }},
+
+  m2:{img:6, lines:[
+    {t:'刘顺笑出声："跑题了小老板。"'},
+    {t:'阿禾把夹板塞进你手里。'}
+  ], btn:'继续', next:'s28'},
+
+  q3:{img:6, lines:[
+    {t:'最后一打。他的拇指还压着底栏——压的什么？'}
+  ], btn:'选证据', choice:{
+    a:{label:'转席单底栏', sub:'他一直盖着的那一栏', fb:'s29', apply:function(){}},
+    b:{label:'收条背面', sub:'定金两个字', fb:'m3', apply:function(){ missDuel(); }},
+    c:{label:'工资条', sub:'陈姐的欠条', fb:'m3', apply:function(){ missDuel(); }}
+  }},
+
+  m3:{img:6, lines:[
+    {t:'你伸手慢了半拍，他把底栏又压了压。'},
+    {t:'老太太的寿碗，先落在了纸角上。'}
+  ], btn:'继续', next:'s29'},
+
+  s27:{img:6, onEnter:function(){ cardFx('签名对比'); }, lines:[
+    {t:'你把师傅经手的旧订席单贴过去。'},
+    {t:'真签名尾笔洇着月牙墨团；转席单上，那弯月牙是印刷网点。'},
     {sp:'老太太', t:'"想让我挪桌？把我签的字拿来。你敢再说一遍，我签了什么？"'}
   ], btn:'继续'},
 
-  s28:{img:6, lines:[
+  s28:{img:6, onEnter:function(){ cardFx('派货联'); }, lines:[
     {t:'你把派货联压在转席单上。改派去向和接席店，都写着「福满楼」。'},
     {sp:'你', t:'"改派是你签的。你先把我的鱼送过去，再回来叫老太太挪桌？"'}
   ], btn:'继续'},
 
-  s29:{img:6, onEnter:function(){ showSlip(); }, lines:[
+  s29:{img:6, onEnter:function(){ cardFx('转席单底栏'); showSlip(); }, lines:[
     {t:'刘顺伸手抽单，拇指一缩——底栏露了出来。'},
     {t:'老太太拿寿碗压住纸角。'},
     {sp:'老太太', t:'"转席介绍费，一桌八十。"'},
@@ -1844,17 +1906,28 @@ var NODES = {
     {t:'全场倒吸气。纸角绷直，碗纹丝不动。'}
   ], btn:'继续'},
 
-  s30:{img:6, lines:[
-    {t:'老太太端起寿碗，接着喝汤。'},
-    {t:'刘顺把露过字的底栏折进纸里，拇指沿折缝压了两遍。'},
-    {t:'他贴着墙走出去。十二桌，一把椅子也没挪。'}
-  ], btn:'继续'},
+  s30:{img:6, onEnter:function(){
+      var hits = duelHits();
+      if(hits === 3){ gain(900,'对峙满堂彩','老太太「赏你的——九百，长长久久。」'); SFX.applause(); }
+      else if(hits === 2){ gain(400,'对峙打赏','老太太「打得不算齐，也赏。」'); }
+    }, linesFn:function(){
+    var h = duelHits();
+    var praise = h === 3 ? {sp:'老太太', t:'"三打都打在点上。赏你的——九百，长长久久。"'}
+      : (h === 2 ? {sp:'老太太', t:'"两打见血，手还是抖了一下。赏你四百。"'}
+        : {sp:'老太太', t:'"打得散。钱不赏，席还得开。"'});
+    return [
+      {t:'老太太端起寿碗，接着喝汤。'},
+      praise,
+      {t:'刘顺把露过字的底栏折进纸里，拇指沿折缝压了两遍。'},
+      {t:'他贴着墙走出去。十二桌，一把椅子也没挪。'}
+    ];
+  }, btn:'继续'},
 
   /* 第七拍：钱一笔笔过，门再开一次 */
-  s31:{img:5, onEnter:function(){ gain(4800,'十二桌寿宴到账','阿禾「十、十二桌，齐！」'); }, lines:[
+  s31:{img:5, onEnter:function(){ gain(4000,'十二桌寿宴到账','阿禾「十、十二桌，齐！」'); }, lines:[
     {t:'老太太点住订席单的合计栏。'},
     {sp:'老太太', t:'"结账。十二桌的钱，结清楚——娃忙一晚上。"'},
-    {t:'到账声响，+4,800。'},
+    {t:'到账声响，+4,000。'},
     {t:'收条背面两个字：定金。'},
     {sp:'老太太', t:'"定钱给师傅，菜钱给你。"'},
     {sp:'阿禾', t:'"十、十二桌，齐！"'}
@@ -1887,11 +1960,12 @@ var NODES = {
     {sp:'阿禾', t:'"老板，门口有人等你。"'}
   ], btn:'继续'},
 
-  s35:{img:3, lines:[
+  s35:{img:3, onEnter:function(){ gain(6000,'厂里盒饭定金','厂里「一百二十份，先付定金。」'); }, lines:[
     {t:'厂里采购把试供单放在柜上。'},
     {t:'单上的「24」划掉，改成：一百二十份。'},
+    {t:'盒饭定金先到账：+6,000。'},
     {t:'验收那一栏，印着一个名字——许立春。'},
-    {sp:'厂里采购', t:'"今早采购，还把你家划掉过。明早五点半，按许立春的规矩来验。"'}
+    {sp:'厂里采购', t:'"按许立春的规矩来验。这店，我们认了。"'}
   ], btn:'翻开今晚的账 →', next:'settle'},
 
   settle:{img:0, settle:true},
@@ -2016,6 +2090,19 @@ function lineHtml(l, i){
     d.textContent = l.t;
   }
   return d;
+}
+
+function missDuel(){
+  S.duelMisses = (S.duelMisses || 0) + 1;
+}
+function duelHits(){ return Math.max(0, 3 - (S.duelMisses || 0)); }
+function cardFx(name){
+  var el = document.createElement('div');
+  el.className = 'cardfx';
+  el.textContent = name;
+  document.body.appendChild(el);
+  SFX.stamp(); vib(20);
+  setTimeout(function(){ el.remove(); }, 950);
 }
 
 function showSlip(){
@@ -2278,10 +2365,11 @@ function renderCover(){
 }
 
 function resetState(){
+  _prToasted = {};
   S = {
     cash: 3000, helpers: 2, rep: 0,
     flags: {coolerPaid:0, debtPromise:0, menuFull:0, menuSign:0, backpay:0, refund:0},
-  promises: [],
+    promises: [], duelMisses: 0,
     ledger: [{a:3000, t:'开门余额', e:'「十二桌，一个都没退。」'}],
     entered: {},
     history: [],
@@ -2300,6 +2388,21 @@ function renderSettle(){
       S.ledger.push({a:0, t:t+' 号桌投诉', e:'等菜等到起身，口碑 −1。'});
     });
     if(unlockAchievement('open_tonight')){ achToast('open_tonight'); }
+    if(S.cash >= 10000){
+      setTimeout(function(){
+        finaleGlow('in');
+        SFX.rise(); SFX.applause();
+        var toast = document.createElement('div');
+        toast.className = 'bigamt in finale skip-proof';
+        toast.textContent = '今晚流水破万';
+        toast.style.left = (window.innerWidth / 2) + 'px';
+        toast.style.top = (window.innerHeight * 0.3) + 'px';
+        toast.style.setProperty('--tx', '0px');
+        toast.style.setProperty('--ty', '40px');
+        document.body.appendChild(toast);
+        setTimeout(function(){ toast.remove(); }, 1600);
+      }, 700);
+    }
     markEnding('normal');
     S.log = S.log || [];
     S.log.push({node:'settle', lines:[{t:'【结算】期末现金 '+fmt(S.cash)+' 元 · 口碑 '+repTier().name+' · '+tierEndName()}]});
@@ -2346,11 +2449,11 @@ function renderSettle(){
 
   box.innerHTML =
     '<div class="sh"><img class="shc" src="data:image/webp;base64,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" alt="">今晚的账</div>'+
-    '<div class="sh2">第一夜 · 十二桌 · 口碑 '+S.rep+' / 4</div>'+
+    '<div class="sh2">第一夜 · 十二桌 · 口碑 '+S.rep+' / 4（'+(S.flags.menuSign ? '招牌菜 2' : '原菜单 3')+(S.flags.refund ? ' + 退款 1' : '')+((S.complaints || []).length ? ' − 投诉 '+(S.complaints||[]).length : '')+'）</div>'+
     '<div class="sh2" style="font-size:11px">'+tierWhy+'</div>'+
     ((S.promises || []).length ? '<div class="prows">' + S.promises.map(function(pr){
       return '<div class="prow ' + (pr.done ? 'ok' : 'no') + '"><span class="pmark">' + (pr.done ? '◆守住了' : '◇没守住') + '</span>' + escapeHtml(pr.label) +
-        '<span class="ptail">' + (pr.done ? '那桌客人临走，多看了一眼招牌。' : '有人低声嘀咕了一句，你听见了。') + '</span></div>';
+        '<span class="ptail">' + (pr.done ? '那桌客人临走，多看了一眼招牌。' : (pr.why || '有人低声嘀咕了一句，你听见了。')) + '</span></div>';
     }).join('') + '</div>' : '') +
     '<div class="ledger">'+rows+
       '<div class="lrow total glory" style="animation-fill-mode:both;animation-delay:'+(S.ledger.length*0.10+0.15)+'s">'+

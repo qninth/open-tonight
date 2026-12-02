@@ -35,7 +35,10 @@ const srv = http.createServer((req, res) => {
     const readMs = Math.min(8000, Math.max(1200, chars / 5 * 1000));
     await sleep(readMs);
     if (idx !== undefined) await sleep(1800); // 选择思考
-    await p.evaluate((k) => { const bs = [...document.querySelectorAll('#acts .btn')]; (k === undefined || k === -1 ? bs[bs.length - 1] : bs[k]).click(); }, idx);
+    const qnode = await p.evaluate(() => (window.otDebug() || {}).node);
+    const pick = (qnode === 'q1' || qnode === 'q2' || qnode === 'q3') && (idx === undefined || idx === -1) ? 0 : idx;
+    if (qnode === 'q1' || qnode === 'q2' || qnode === 'q3') await sleep(2200); // 对峙出牌思考
+    await p.evaluate((k) => { const bs = [...document.querySelectorAll('#acts .btn')]; (k === undefined || k === -1 ? bs[bs.length - 1] : bs[k]).click(); }, pick);
     await sleep(200);
   };
   const playGame = async () => {

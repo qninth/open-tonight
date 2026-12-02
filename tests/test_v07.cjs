@@ -152,11 +152,16 @@ await advance(p); await advance(p); await advance(p); // -> dead1
     for (let i = 0; i < 5; i++) await advance(p); // s15-s18 + s18b
     await advance(p, 1); // s18c 不接加单
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
-    for (let i = 0; i < 17; i++) await advance(p);
+    for (let i = 0; i < 40; i++) {
+      const node = await p.evaluate(() => window.otDebug().node);
+      if (node === 'settle') break;
+      if (node === 'q1' || node === 'q2' || node === 'q3') await advance(p, 0);
+      else await advance(p);
+    }
     await sleep(600);
     st = await p.evaluate(() => window.otDebug());
     assert(st.flags.menuSign === 1 && st.flags.backpay === 1, '重选路线 flags 异常');
-    assert(st.cash === 4400, `回溯重选后终局现金 ${st.cash} ≠ 4400（ABA 路线）`);
+    assert(st.cash === 10500, `回溯重选后终局现金 ${st.cash} ≠ 10500（ABA 路线）`);
     await ctx.close();
   }
 

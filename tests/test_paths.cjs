@@ -22,14 +22,14 @@ const errors = [];
 function assert(cond, msg) { if (!cond) fails.push(msg); }
 
 const EXPECT = {
-  AAA: { cash: 4100, tier: '有回头客' },
-  AAB: { cash: 4340, tier: '街坊记住了' },
-  ABA: { cash: 4400, tier: '街坊认你了' },
-  ABB: { cash: 4640, tier: '有回头客' },
-  BAA: { cash: 3900, tier: '有回头客' },
-  BAB: { cash: 4140, tier: '街坊记住了' },
-  BBA: { cash: 4200, tier: '街坊认你了' },
-  BBB: { cash: 4440, tier: '有回头客' },
+  AAA: { cash: 10200, tier: '有回头客' },
+  AAB: { cash: 10440, tier: '街坊记住了' },
+  ABA: { cash: 10500, tier: '街坊认你了' },
+  ABB: { cash: 10740, tier: '有回头客' },
+  BAA: { cash: 10000, tier: '有回头客' },
+  BAB: { cash: 10240, tier: '街坊记住了' },
+  BBA: { cash: 10300, tier: '街坊认你了' },
+  BBB: { cash: 10540, tier: '有回头客' },
 };
 
 async function newGame(b) {
@@ -81,7 +81,12 @@ async function playToSettle(p, route) {
   for (let i = 0; i < 5; i++) await advance(p);               // s15-s18 + s18b
   await advance(p, 1); // s18c 不接加单
   await waitGame(p); await finishGame(p, true);                // g2 热菜
-  for (let i = 0; i < 17; i++) await advance(p);              // s19..s35 -> settle
+  for (let i = 0; i < 40; i++) {                              // s19..settle 动态推进
+    const node = await p.evaluate(() => window.otDebug().node);
+    if (node === 'settle') break;
+    if (node === 'q1' || node === 'q2' || node === 'q3') await advance(p, 0);
+    else await advance(p);
+  }
   await sleep(700);
 }
 
@@ -104,7 +109,7 @@ async function playToSettle(p, route) {
 
     const ledgerSum = st.ledger.reduce((s, l) => s + l.a, 0);
     assert(ledgerSum === st.cash, `${route} 账本合计 ${ledgerSum} ≠ 现金 ${st.cash}`);
-    assert(st.ledger.length === 6, `${route} 账本条目 ${st.ledger.length} ≠ 6`);
+    assert(st.ledger.length === 8, `${route} 账本条目 ${st.ledger.length} ≠ 8`);
     assert(st.entered && st.entered.s31 && st.entered.s32 && st.entered.s33, `${route} 场内结算未触发`);
 
     const endTitle = await p.$eval('.endv .et', el => el.textContent);
@@ -204,7 +209,7 @@ async function playToSettle(p, route) {
     }));
     assert(dead.txt.includes('转让'), `死局卡缺失: "${dead.txt.slice(0, 40)}"`);
     assert(dead.txt.includes('合作愉快'), `死局缺结局标题`);
-    assert(dead.txt.includes('+960'), `死局缺结局数据`);
+    assert(dead.txt.includes('+6000'), `死局缺结局数据`);
     assert(dead.ach.includes('deal'), `成就「合作愉快」未解锁: ${dead.ach}`);
     const btns = await p.$$('#acts .btn');
     let backBtn = null;

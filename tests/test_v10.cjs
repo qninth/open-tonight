@@ -162,7 +162,13 @@ async function toG1(p) {
     for (let i = 0; i < 5; i++) await advance(p);
     await advance(p, 1); // s18c 不接加单
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(400);
-    for (let i = 0; i < 17; i++) await advance(p);
+    for (let i = 0; i < 40; i++) {
+      const node = await p.evaluate(() => window.otDebug().node);
+      if (node === 'settle' || node === 'cover' || node === 'b10') break;
+      const isQ = (node === 'q1' || node === 'q2' || node === 'q3');
+      await p.evaluate(k => { const b = [...document.querySelectorAll('#acts .btn')]; if (b.length) (b[k] || b[b.length - 1]).click(); }, isQ ? 0 : 999);
+      await sleep(140);
+    }
     await sleep(700);
     const r = await p.evaluate(() => ({
       rep: window.otDebug().rep,
@@ -271,7 +277,7 @@ async function toG1(p) {
       return { node: S.node, acts, txt: document.querySelector('.death') ? document.querySelector('.death').textContent : '' };
     });
     assert(info.node === 'dead1', `dead1 节点 ${info.node}`);
-    assert(info.txt.includes('+960') && info.txt.includes('0') && info.txt.includes('转让'), 'dead1 数据不齐');
+    assert(info.txt.includes('+6000') && info.txt.includes('0') && info.txt.includes('转让'), 'dead1 数据不齐');
     assert(info.acts.some(t => t.includes('从头再来')) && info.acts.some(t => t.includes('回到上一个决定')), `dead1 出口不全: ${info.acts}`);
     await ctx.close();
   }
@@ -308,7 +314,15 @@ async function toG1(p) {
     await p.waitForFunction(() => !!window.__mg, { timeout: 8000 });
     await sleep(1500);
     await p.evaluate(() => window.otFinishGame(true)); await sleep(500);
-    for (let i = 0; i < 17; i++) await nadv();
+    for (let i = 0; i < 40; i++) {
+      const node = await p.evaluate(() => window.otDebug().node);
+      if (node === 'settle' || node === 'b10' || node === 'cover') break;
+      const bs = await p.$$('#acts .btn');
+      if (!bs.length) break;
+      const isQ = (node === 'q1' || node === 'q2' || node === 'q3');
+      await p.evaluate(k => { const b = [...document.querySelectorAll('#acts .btn')]; b[k].click(); }, isQ ? 0 : b.__ ? -1 : bs.length - 1);
+      await sleep(140);
+    }
     await sleep(800);
     const secs = Math.round((Date.now() - t0) / 1000);
     console.log('== 非fast整局程序化点击耗时: ' + secs + ' 秒（人类阅读会再慢 1.5-2.5 倍）');
