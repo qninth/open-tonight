@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- open-tonight v0.13.1 build: template (images inlined by build_html.py) -->
+<!-- open-tonight v0.13.2 build: template (images inlined by build_html.py) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1658,7 +1658,10 @@ function syncHud(){
   document.getElementById('hCash').textContent = fmt(S.cash);
   document.getElementById('hRep').textContent = S._settled ? repTier().name : '没人看好';
   document.getElementById('hStaff').textContent = S.helpers;
-  var n = (S.history || []).length;
+  var n = 0;
+  ['s03','s09','s14'].forEach(function(nd){
+    if ((S.history || []).some(function(h){ return h.node === nd; })) n++;
+  });
   var waiting = NODES[S.node] && NODES[S.node].choice ? 1 : 0;
   document.getElementById('hMap').textContent = '决策 ' + n + '/3' + (waiting ? '·待选' : '');
 }
