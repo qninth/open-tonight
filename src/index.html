@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- open-tonight v0.8.0 build: template (images inlined by build_html.py) -->
+<!-- open-tonight v0.9.0 build: template (images inlined by build_html.py) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -196,6 +196,8 @@ body{
 #hudMap{background:transparent;border:none;font-family:inherit;cursor:pointer;padding:2px 4px;align-items:center;}
 #hudMap:active{opacity:.6;}
 #hudMap .v{color:var(--accent);}
+#hudMap .v.saved{animation:savedflash 1.1s ease;}
+@keyframes savedflash{0%{color:#5A7D5A;opacity:1;}100%{color:var(--accent);opacity:1;}}
 #map{position:fixed;inset:0;background:rgba(42,38,32,.45);z-index:30;display:none;}
 #map .sheet{position:absolute;left:0;right:0;bottom:0;max-height:86dvh;background:var(--bg);
   border-radius:22px 22px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
@@ -240,6 +242,32 @@ body{
 .tach span{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted);}
 .tach span.on{border-color:#B4552D;color:#B4552D;font-weight:700;}
 
+/* log 剧情回顾 */
+#logBtn{position:fixed;top:calc(64px + env(safe-area-inset-top));right:12px;z-index:5;
+  font-size:11px;color:var(--muted);background:rgba(250,247,240,.88);border:1px solid var(--line);
+  border-radius:999px;padding:3px 12px;font-family:inherit;}
+#logov{position:fixed;inset:0;background:rgba(42,38,32,.45);z-index:31;display:none;}
+#logov .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;background:var(--bg);
+  border-radius:22px 22px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+  transform:translateY(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);
+  overflow:hidden;display:flex;flex-direction:column;}
+#logov .sheet.open{transform:translateY(0);}
+.logseg{border-top:1px dashed #EFE7D6;padding:8px 0 2px;}
+.logseg:first-child{border-top:none;}
+.logrow{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;}
+.logrow .av{width:28px;height:28px;flex:0 0 28px;border-radius:50%;border:1.5px solid #E5DCCB;margin-top:2px;}
+.logrow .bub{flex:1 1 auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 10px;}
+.logrow .bub .who{display:block;font-size:11px;font-weight:800;}
+.logrow .bub .quote{display:block;font-size:14.5px;line-height:1.6;}
+.lognar{font-size:14px;color:var(--muted);line-height:1.7;margin:4px 2px 6px;}
+.lognote{background:var(--paper);border:1px dashed #D8C9A8;border-radius:8px;padding:6px 10px;margin:4px 0 8px;
+  font-family:"Kaiti SC",KaiTi,STKaiti,serif;color:#6B5B3E;font-size:13.5px;}
+.lognote .nt{font-size:10px;letter-spacing:1px;color:#B49B6C;display:block;margin-bottom:2px;}
+
+/* 分支树 tried 态 */
+.tchip.tried{border-color:#C9A15A;}
+.tchip.tried b{background:#C9A15A;color:#fff;border-color:#C9A15A;}
+
 /* confirm */
 #confirm{position:absolute;inset:0;background:rgba(42,38,32,.35);z-index:30;display:flex;
   align-items:center;justify-content:center;padding:32px;}
@@ -258,10 +286,12 @@ body{
     <button class="cell mapcell" id="hudMap" type="button"><span class="k">剧情线</span><span class="v" id="hMap">0/3</span></button>
   </div>
   <div id="delta"></div>
+  <button id="logBtn" type="button">记录</button>
   <div id="stage"></div>
   <div id="acts"></div>
   <div id="cover" style="display:none"></div>
   <div id="map"><div class="sheet" id="mapSheet"></div></div>
+  <div id="logov"><div class="sheet" id="logSheet"></div></div>
   <div id="confirm" style="display:none"></div>
 </div>
 
@@ -293,6 +323,7 @@ var S = {
   ledger: [{a:3000, t:'开门余额', e:'「十二桌，一个都没退。」'}],
   entered: {},
   history: [],
+  log: [],
   node: 'cover'
 };
 
@@ -320,6 +351,63 @@ function tickCash(n, amt){
 }
 function fmt(n){ return n.toLocaleString('zh-CN'); }
 
+/* ---------- 剧情回顾 log ---------- */
+function recordLog(lines){
+  if(!lines || !lines.length) return;
+  S.log = S.log || [];
+  var last = S.log[S.log.length-1];
+  if(last && last.node === S.node) return;
+  var entry = {node:S.node, lines:[]};
+  lines.forEach(function(l){
+    if(l.end) return;
+    entry.lines.push({sp:l.sp||'', t:l.t||'', note:l.note||'', nt:l.nt||''});
+  });
+  if(entry.lines.length){
+    S.log.push(entry);
+    if(S.log.length > 150) S.log.shift();
+    save();
+  }
+}
+function openLog(){
+  var ov = document.getElementById('logov');
+  var sheet = document.getElementById('logSheet');
+  ov.style.display='block';
+  requestAnimationFrame(function(){ sheet.classList.add('open'); });
+  var html = '<div class="sheet-head"><span class="sheet-title">剧情回顾</span>'+
+    '<button class="sheet-close" id="logClose" type="button">✕</button></div>'+
+    '<div class="sheet-sub">本局走过的每一句话</div>'+
+    '<div class="tree-wrap" id="logWrap">';
+  (S.log || []).forEach(function(entry){
+    html += '<div class="logseg">';
+    entry.lines.forEach(function(l){
+      if(l.note){
+        html += '<div class="lognote"><span class="nt">'+(l.nt||'单据')+'</span>'+escapeHtml(l.note)+'</div>';
+      } else if(l.sp){
+        var av = AVATARS[l.sp];
+        html += '<div class="logrow dlg"><img class="av" src="'+(av?av.img:'')+'" alt="">'+
+          '<div class="bub"><span class="who"'+(av?' style="color:'+av.color+'"':'')+'>'+escapeHtml(l.sp)+'</span>'+
+          '<span class="quote">'+escapeHtml(l.t)+'</span></div></div>';
+      } else {
+        html += '<div class="lognar">'+escapeHtml(l.t)+'</div>';
+      }
+    });
+    html += '</div>';
+  });
+  if(!(S.log||[]).length) html += '<div class="lognar" style="text-align:center;color:var(--muted);">（还没有记录）</div>';
+  html += '</div>';
+  sheet.innerHTML = html;
+  sheet.querySelector('#logClose').onclick = closeLog;
+  ov.onclick = function(e){ if(e.target === ov){ closeLog(); } };
+  var lw = sheet.querySelector('#logWrap');
+  if(lw) lw.scrollTop = lw.scrollHeight;
+}
+function closeLog(){
+  var ov = document.getElementById('logov');
+  var sheet = document.getElementById('logSheet');
+  sheet.classList.remove('open');
+  setTimeout(function(){ ov.style.display='none'; }, 360);
+}
+
 function repTier(){
   var r = S.rep;
   if(r >= 4) return {name:'街坊记住了', d:'空盘叠了一摞，隔壁桌问："下回还开这个菜不？"'};
@@ -344,8 +432,13 @@ var AVATARS = {
 /* ---------- 拖动上菜小游戏 ---------- */
 var MG_DEFS = {
   g1:{title:'先走凉菜', time:20, dishes:[['凉拌藕片',2,'D1'],['卤味拼盘',5,'D2'],['盐水花生',9,'D3']]},
-  g2:{title:'热菜十二桌', time:18, dishes:[['红烧鱼',1,'D4'],['四喜丸子',4,'D5'],['梅菜扣肉',6,'D6'],['清炒时蔬',8,'D7'],['八宝饭',10,'D8'],['酸辣汤',12,'D9']]}
+  g2:{title:'最后几盘，自己扛住', time:18, dishes:[['红烧鱼',1,'D4'],['四喜丸子',4,'D5'],['梅菜扣肉',6,'D6'],['清炒时蔬',8,'D7'],['八宝饭',10,'D8'],['酸辣汤',12,'D9']]},
+  g2a:{title:'有人替你接住火候', time:18, dishes:[['红烧鱼',1,'D4'],['梅菜扣肉',6,'D6'],['八宝饭',10,'D8'],['酸辣汤',12,'D9']]}
 };
+function mgDefFor(key){
+  if(key === 'g2' && S.flags.backpay) return MG_DEFS.g2a;
+  return MG_DEFS[key];
+}
 var gameState = null;
 
 function mgMsg(text){
@@ -358,7 +451,7 @@ function mgMsg(text){
 }
 
 function renderGame(nd){
-  var def = MG_DEFS[nd.game];
+  var def = mgDefFor(nd.game);
   stage.innerHTML = '';
   var wrap = document.createElement('div'); wrap.className = 'mg';
   wrap.innerHTML =
@@ -531,6 +624,35 @@ function restoreCheckpoint(){
   }
   resetState(); renderCover();
 }
+/* ---------- 分支树收集（跨局持久） ---------- */
+function markTree(node, k){
+  var t = {};
+  try{ t = JSON.parse(localStorage.getItem('ot_tree')||'{}'); }catch(e){}
+  t[node] = t[node] || {};
+  t[node][k] = 1;
+  try{ localStorage.setItem('ot_tree', JSON.stringify(t)); }catch(e){}
+}
+function markEnding(kind){
+  var t = {};
+  try{ t = JSON.parse(localStorage.getItem('ot_tree')||'{}'); }catch(e){}
+  t.endings = t.endings || {};
+  t.endings[kind] = 1;
+  try{ localStorage.setItem('ot_tree', JSON.stringify(t)); }catch(e){}
+}
+function treeStats(){
+  var t = {};
+  try{ t = JSON.parse(localStorage.getItem('ot_tree')||'{}'); }catch(e){}
+  var total = 0, tried = 0;
+  DEC_META.forEach(function(dec){
+    Object.keys(dec.opts).forEach(function(k){
+      total += 1;
+      if(t[dec.node] && t[dec.node][k]) tried += 1;
+    });
+  });
+  var ends = t.endings || {};
+  return {tried:tried, total:total, ends:(ends.normal?1:0)+(ends.deal?1:0)};
+}
+
 /* ---------- 成就系统 ---------- */
 var ACH_DEFS = [
   {id:'open_tonight', name:'今晚不关门', d:'把十二桌办到散席'},
@@ -556,8 +678,16 @@ function achToast(id){
   setTimeout(function(){ t.remove(); }, 3300);
 }
 
+function tierEndName(){ return S.flags.backpay ? '账清了，人回来了' : '十二桌作证'; }
 function renderDeath(nd){
   var firstTime = unlockAchievement('deal');
+  markEnding('deal');
+  S.log = S.log || [];
+  var lastL = S.log[S.log.length-1];
+  if(!lastL || lastL.node !== 'dead1'){
+    S.log.push({node:'dead1', lines:[{t:'【结局】合作愉快——十二桌转给福满楼，收九百六。回春楼，贴出了转让纸。'}]});
+    save();
+  }
   stage.innerHTML = '';
   var d = document.createElement('div'); d.className='death';
   d.innerHTML = '<div class="death-stamp">转让</div>'+
@@ -596,6 +726,8 @@ function renderMap(){
   try{ unlocked = JSON.parse(localStorage.getItem('ot_routes')||'[]'); }catch(e){}
   var ach = [];
   try{ ach = JSON.parse(localStorage.getItem('ot_ach')||'[]'); }catch(e){}
+  var tr = {};
+  try{ tr = JSON.parse(localStorage.getItem('ot_tree')||'{}'); }catch(e){}
   var settled = !!S._settled;
 
   var W = 358;
@@ -612,13 +744,14 @@ function renderMap(){
     var ent = null;
     for(var i=0;i<H.length;i++){ if(H[i].node===dec.node){ ent = H[i]; } }
     var isCur = S.node === dec.node;
+    var visited = ent || isCur || (tr[dec.node] && Object.keys(tr[dec.node]).length > 0);
     var cls = ent ? (isCur ? 'cur' : 'pass') : 'lock';
     nodes.push({y:y, img:AVATARS[dec.who] ? AVATARS[dec.who].img : IMG[dec.img], cls:cls,
-      stamp:'决定'+('一二三'[di]), title:(ent||isCur) ? dec.title : '？？？',
+      stamp:'决定'+('一二三'[di]), title:visited ? dec.title : '？？？',
       who:dec.who, d:delay(), isDec:true, di:di,
-      lockNote: (!ent && !isCur) ? '继续剧情后解锁' : (isCur ? '等待选择' : '')});
+      lockNote: (!ent && !isCur) ? (visited ? '本局未到' : '继续剧情后解锁') : (isCur ? '等待选择' : '')});
     y += 60;
-    if(ent || isCur){
+    if(visited){
       ['a','b','c'].forEach(function(k){
         if(!dec.opts[k]) return;
         var picked = ent && ent.picked===k;
@@ -628,7 +761,7 @@ function renderMap(){
     } else {
       y += 6;
     }
-    segs.push({y1:y-2, y2:y+6, status:(ent||isCur)?'pass':'lock'});
+    segs.push({y1:y-2, y2:y+6, status:(ent||isCur)?'pass':(visited?'visited':'lock')});
     y += 12;
   });
 
@@ -649,9 +782,12 @@ function renderMap(){
       '<div>'+whoHtml+' '+note+'</div></div>';
   });
   chips.forEach(function(c){
-    html += '<div class="tchip'+(c.picked?' on':'')+'" data-node="'+c.node+'" data-k="'+c.k+
-      '" style="top:'+c.y+'px;animation-delay:'+c.d+'"><b>'+(c.k==='a'?'A':c.k==='b'?'B':'C')+'</b>'+c.label+
-      (c.picked?'<span style="margin-left:auto;font-size:10px;color:#6B8B52;">● 本局</span>':'')+'</div>';
+    var wasTried = tr[c.node] && tr[c.node][c.k];
+    var cls = c.picked ? ' on' : (wasTried ? ' tried' : '');
+    var tag = c.picked ? '<span style="margin-left:auto;font-size:10px;color:#6B8B52;">● 本局</span>'
+      : (wasTried ? '<span style="margin-left:auto;font-size:10px;color:#C9A15A;">✓ 试过</span>' : '');
+    html += '<div class="tchip'+cls+'" data-node="'+c.node+'" data-k="'+c.k+
+      '" style="top:'+c.y+'px;animation-delay:'+c.d+'"><b>'+(c.k==='a'?'A':c.k==='b'?'B':'C')+'</b>'+c.label+tag+'</div>';
   });
   html += '</div>';
   html += '<div class="tfoot"><div class="tstat">已解锁路线 '+unlocked.length+'/8 · 点分支或头像，回到该决定重选；之后的进度会重来<br>暖色名字 = 自己人　冷色 = 对头</div>'+
@@ -659,9 +795,10 @@ function renderMap(){
     '<span class="'+(ach.indexOf('open_tonight')>=0?'on':'')+'">● 今晚不关门'+(ach.indexOf('open_tonight')>=0?'':'（未解锁）')+'</span>'+
     '<span class="'+(ach.indexOf('deal')>=0?'on':'')+'">● 合作愉快'+(ach.indexOf('deal')>=0?'':'（未解锁）')+'</span>'+
     '</div></div>';
+  var ts = treeStats();
   sheet.innerHTML = '<div class="sheet-head"><span class="sheet-title">今晚的选择</span>'+
     '<button class="sheet-close" id="mapClose" type="button">✕</button></div>'+
-    '<div class="sheet-sub">剧情线 · 分支树</div>'+
+    '<div class="sheet-sub">剧情线 · 分支树 · 分支 '+ts.tried+'/'+ts.total+' · 结局 '+ts.ends+'/2</div>'+
     '<div class="tree-wrap" id="treeWrap">'+html+'</div>';
 
   // SVG 连线
@@ -691,16 +828,20 @@ function renderMap(){
   var prevY = openY + NW;
   segs.forEach(function(sg){
     var passed = sg.status === 'pass';
+    var visited = sg.status === 'visited';
     mkPath('M '+NCX+' '+prevY+' L '+NCX+' '+sg.y2,
-      passed ? '#C9A15A' : '#D8CFC0', passed ? 3 : 1.5, passed ? null : '4 4', passed);
+      passed || visited ? '#C9A15A' : '#D8CFC0', passed ? 3 : (visited ? 2 : 1.5),
+      passed ? null : '4 4', passed);
     prevY = sg.y2;
   });
   chips.forEach(function(c){
     var di = 0;
     for(var i=0;i<DEC_META.length;i++){ if(DEC_META[i].node===c.node){ di=i; } }
     var decY = nodeYs[di+1];
+    var wasTried = tr[c.node] && tr[c.node][c.k];
     var d = 'M '+NCX+' '+(decY+NW)+' C '+(NCX+30)+' '+(decY+NW+10)+', '+(CX-30)+' '+(c.y+13)+', '+(CX-2)+' '+(c.y+13);
-    mkPath(d, c.picked ? '#6B8B52' : '#D8CFC0', c.picked ? 2.5 : 1.5, c.picked ? null : '4 4', c.picked);
+    mkPath(d, c.picked ? '#6B8B52' : (wasTried ? '#C9A15A' : '#D8CFC0'),
+      c.picked ? 2.5 : (wasTried ? 2 : 1.5), c.picked ? null : '4 4', c.picked);
   });
 
   sheet.querySelector('#mapClose').onclick = closeMap;
@@ -986,12 +1127,12 @@ var NODES = {
   s18b:{img:2, next:'g2', linesFn:function(){
     if(S.flags.backpay) return [
       {t:'陈姐拍了两下铲子。'},
-      {sp:'陈姐', t:'"热菜堵在出菜口了。老板，你来端，我喊桌号。"'},
+      {sp:'陈姐', t:'"大半我来端。这四盘最烫——你盯住，别让热菜凉了。"'},
       {t:'你把袖口一挽。'}
     ];
     return [
-      {sp:'阿禾', t:'"出菜口堆、堆满了——老板，你来端，我喊桌号！"'},
-      {t:'你把袖口一挽。'}
+      {sp:'阿禾', t:'"陈姐不在……六盘全、全得咱们上！老板你顶主力，我喊桌号！"'},
+      {t:'灶口的热气扑上来。你把袖口一挽。'}
     ];
   }, btn:'继续'},
 
@@ -1217,6 +1358,7 @@ function render(){
   var total = lines.length;
   lines.forEach(function(l,i){ copy.appendChild(lineHtml(l,i)); });
   stage.appendChild(copy);
+  recordLog(lines);
 
   var delay = FAST ? 80 : total * 0.12 * 1000;
   acts.innerHTML='';
@@ -1239,6 +1381,7 @@ function render(){
           ch.apply();
           S.route = (S.route || '') + (b._k==='a'?'A':b._k==='b'?'B':'C');
           markPicked(b._k);
+          markTree(S.node, b._k);
           save();
           go(ch.fb);
         };
@@ -1272,7 +1415,18 @@ function nextOf(id){
   return ORDER[i+1];
 }
 
-function go(id){ S.node = id; save(); render(); }
+function go(id){ S.node = id; save(); saveTick(); render(); }
+var _lastTick = 0;
+function saveTick(){
+  var now = Date.now();
+  if(now - _lastTick < 2500) return;
+  _lastTick = now;
+  var el = document.getElementById('hMap');
+  if(!el) return;
+  el.classList.remove('saved');
+  void el.offsetWidth;
+  el.classList.add('saved');
+}
 
 function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
@@ -1294,13 +1448,70 @@ function renderCover(){
       (resumable ? '<button class="btn ghost" id="cvResume" type="button">继续这一晚</button>' : '')+
       '<button class="btn primary" id="cvStart" type="button">今晚开店</button>'+
       '<button class="btn ghost" id="cvMap" type="button" style="margin-top:8px;padding:8px 16px;box-shadow:none;">分支树</button>'+
+      '<button class="btn ghost" id="cvClear" type="button" style="margin-top:6px;padding:6px 16px;box-shadow:none;font-size:13px;">清除进度</button>'+
     '</div>';
   document.getElementById('cvStart').onclick = function(){
+    if(resumable){
+      var cf = document.getElementById('confirm');
+      cf.style.display='flex';
+      cf.innerHTML = '<div class="card">'+
+        '<div class="ct">重新开店？</div>'+
+        '<div class="cd">进行中的进度会被覆盖。也可以先继续这一晚。</div>'+
+        '<button class="btn ghost" id="owKeep" type="button">继续这一晚</button>'+
+        '<button class="btn primary" id="owNew" type="button">重新开店</button>'+
+      '</div>';
+      document.getElementById('owKeep').onclick = function(){
+        cf.style.display='none';
+        cov.style.display='none';
+        S = loadSave();
+        curImg = 0;
+        go(S.node);
+      };
+      document.getElementById('owNew').onclick = function(){
+        cf.style.display='none';
+        cov.style.display='none';
+        resetState();
+        go('s00');
+      };
+      return;
+    }
     cov.style.display='none';
     resetState();
     go('s00');
   };
   document.getElementById('cvMap').onclick = function(){ renderMap(); };
+  var cvClear = document.getElementById('cvClear');
+  if(cvClear){
+    cvClear.onclick = function(){
+      var cf = document.getElementById('confirm');
+      cf.style.display='flex';
+      cf.innerHTML = '<div class="card">'+
+        '<div class="ct">清除所有进度？</div>'+
+        '<div class="cd">本局进度、已解锁路线、成就、分支树收集，全部清空。此操作不可恢复。</div>'+
+        '<button class="btn ghost" id="clNo" type="button">先不了</button>'+
+        '<button class="btn primary" id="clYes" type="button">全部清除</button>'+
+      '</div>';
+      document.getElementById('clNo').onclick = function(){ cf.style.display='none'; };
+      document.getElementById('clYes').onclick = function(){
+        cf.innerHTML = '<div class="card">'+
+          '<div class="ct">不可恢复，确定？</div>'+
+          '<div class="cd">本局进度、路线（X/8）、成就、分支树收集，即将全部清空。</div>'+
+          '<button class="btn ghost" id="cl2No" type="button">取消</button>'+
+          '<button class="btn primary" id="cl2Yes" type="button">全部清空</button>'+
+        '</div>';
+        document.getElementById('cl2No').onclick = function(){ cf.style.display='none'; };
+        document.getElementById('cl2Yes').onclick = function(){
+          cf.style.display='none';
+          ['ot_save','ot_routes','ot_ach','ot_tree'].forEach(function(k){
+            try{ localStorage.removeItem(k); }catch(e){}
+          });
+          resetState();
+          renderCover();
+          cov.style.display='flex';
+        };
+      };
+    };
+  }
   if(resumable){
     document.getElementById('cvResume').onclick = function(){
       cov.style.display='none';
@@ -1318,6 +1529,7 @@ function resetState(){
     ledger: [{a:3000, t:'开门余额', e:'「十二桌，一个都没退。」'}],
     entered: {},
     history: [],
+    log: [],
     node: 'cover'
   };
 }
@@ -1328,6 +1540,10 @@ function renderSettle(){
     S.rep = (S.flags.menuSign ? 3 : 2) + (S.flags.refund ? 1 : 0);
     S._settled = 1;
     if(unlockAchievement('open_tonight')){ achToast('open_tonight'); }
+    markEnding('normal');
+    S.log = S.log || [];
+    S.log.push({node:'settle', lines:[{t:'【结算】期末现金 '+fmt(S.cash)+' 元 · 口碑 '+repTier().name+' · '+tierEndName()}]});
+    save();
     if(S.route && S.route.length >= 3 && S.route.indexOf('C') < 0){
       try{
         var rs = JSON.parse(localStorage.getItem('ot_routes') || '[]');
@@ -1413,6 +1629,7 @@ function askRestart(){
 window.otDebug = function(){ return JSON.parse(JSON.stringify(S)); };
 window.otGo = function(id){ go(id); };
 document.getElementById('hudMap').onclick = function(){ renderMap(); };
+document.getElementById('logBtn').onclick = function(){ openLog(); };
 
 /* ---------- 启动 ---------- */
 var sv = loadSave();
