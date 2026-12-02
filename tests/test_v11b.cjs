@@ -82,7 +82,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
       const a = chips.find(c => c.dataset.node === 's03' && c.dataset.k === 'a');
       return { tried: a ? a.className.includes('tried') : false, txt: a ? a.textContent : '' };
     });
-    assert(st2.tried && st2.txt.includes('试过'), `跨局 tried 态异常: ${JSON.stringify(st2)}`);
+    assert(st2.tried && (st2.txt.includes('✓') || st2.txt.includes('试过')), `跨局 tried 态异常: ${JSON.stringify(st2)}`);
     await p.evaluate(() => document.getElementById('mapClose').click());
     await sleep(400);
     // 结局点亮计数：死局后 achievements 含 deal，图鉴题头 结局 1/3
@@ -107,8 +107,8 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     const sub = await p.evaluate(() => document.querySelector('.sheet-sub').textContent);
     assert(endInfo.ach.includes('deal'), `死局成就未落盘: ${endInfo.ach}`);
     assert(sub.includes('结局 1/3'), `图鉴结局计数 "${sub}" ≠ 1/3`);
-    const lit = await p.evaluate(() => document.querySelectorAll('#map .tach span.on').length);
-    assert(lit === 1, `结局章点亮 ${lit} ≠ 1`);
+    const lit = await p.evaluate(() => document.querySelectorAll('#map .tnodex.end.lit').length);
+    assert(lit === 1, `点亮结局 ${lit} ≠ 1`);
     await ctx.close();
   }
 

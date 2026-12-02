@@ -145,7 +145,7 @@ function inView(sel) {
       const a = [...document.querySelectorAll('#map .tchip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'a');
       return a ? { cls: a.className, txt: a.textContent } : null;
     });
-    assert(fresh && fresh.cls.includes('tried') && fresh.txt.includes('试过'), `跨局 tried 态异常: ${JSON.stringify(fresh)}`);
+    assert(fresh && fresh.cls.includes('tried') && (fresh.txt.includes('✓') || fresh.txt.includes('试过')), `跨局 tried 态异常: ${JSON.stringify(fresh)}`);
     // 本局未到 → 点它弹 toast 不可跳
     await p.evaluate(() => {
       const a = [...document.querySelectorAll('#map .tchip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'a');

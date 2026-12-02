@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- open-tonight v0.11.0 build: template (images inlined by build_html.py) -->
+<!-- open-tonight v0.12.0 build: template (images inlined by build_html.py) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -85,14 +85,33 @@ body{
 .btn.ghost{background:transparent;border-color:var(--line);box-shadow:none;color:var(--muted);}
 
 /* cover */
-#cover{position:absolute;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;
-  padding:calc(24px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;}
-#cover .brand{text-align:center;margin:auto 0;}
-#cover h1{font-size:34px;letter-spacing:2px;line-height:1.3;font-weight:800;}
-#cover .tagline{margin-top:10px;color:var(--muted);font-size:15px;letter-spacing:1px;}
-#cover .hook{margin-top:26px;font-size:18px;line-height:1.9;text-align:center;}
-#cover .meta{margin-top:34px;text-align:center;color:var(--muted);font-size:12px;letter-spacing:2px;}
-#cover .cbtns{margin:26px 0 0;}
+#cover{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;
+  padding:calc(20px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(201,161,90,.10), rgba(250,247,240,0) 60%),
+    linear-gradient(180deg,#FAF7F0 0%,#F6EFE2 100%);}
+#cover .cv-top{margin:auto 0 0;flex:0 0 auto;}
+#cover .signboard{position:relative;text-align:center;}
+#cover .signboard .lamp{width:2px;height:22px;background:#D8C9A8;margin:0 auto 0;}
+#cover .signboard .pillar{position:absolute;top:0;width:10px;height:100%;border:1.5px solid #C9A15A;border-radius:4px;opacity:.5;}
+#cover .signboard .pillar.l{left:2px;} #cover .signboard .pillar.r{right:2px;}
+#cover .signboard h1{font-family:"Kaiti SC",KaiTi,STKaiti,serif;font-size:38px;letter-spacing:4px;line-height:1.28;
+  font-weight:900;color:#2A2620;display:inline-block;padding:18px 26px;border:2.5px solid #2A2620;border-radius:8px;
+  background:linear-gradient(180deg,#FBF5E6,#F3EAD6);box-shadow:0 6px 0 rgba(42,38,32,.12), inset 0 0 0 4px #FBF5E6, inset 0 0 0 5px #C9A15A;}
+#cover .chop{position:absolute;right:26px;bottom:-14px;width:58px;height:58px;border:3px solid #B4552D;border-radius:8px;
+  color:#B4552D;font-family:"Kaiti SC",KaiTi,serif;font-weight:900;font-size:15px;line-height:1.25;
+  display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-8deg);
+  background:rgba(251,245,230,.9);letter-spacing:0;}
+#cover .sub{text-align:center;margin-top:26px;font-size:13px;color:var(--muted);letter-spacing:6px;}
+#cover .receipt{margin:22px 0 0;background:var(--paper);border:1px dashed #C9B48D;border-radius:10px;
+  padding:14px 16px 12px;font-family:"Kaiti SC",KaiTi,STKaiti,serif;color:#4F4130;font-size:15px;line-height:1.85;
+  position:relative;transform:rotate(-.6deg);box-shadow:0 2px 6px rgba(42,38,32,.06);}
+#cover .receipt .rt{font-size:10px;letter-spacing:3px;color:#B49B6C;margin-bottom:4px;font-family:inherit;}
+#cover .receipt .rs{display:flex;justify-content:space-between;font-size:11px;color:#A08D6B;margin-top:8px;border-top:1px dashed #E2D4B6;padding-top:6px;}
+#cover .pitch{text-align:center;margin-top:16px;font-size:17px;line-height:1.85;color:var(--ink);}
+#cover .cbtns{margin:auto 0 0;padding-top:20px;}
+#cover .btn.primary{background:linear-gradient(180deg,#C25F33,#B4552D);border-color:#9C4522;box-shadow:0 3px 0 rgba(140,55,25,.35);color:#FFF8EE;}
+#cover .meta{margin-top:14px;text-align:center;color:var(--muted);font-size:11px;letter-spacing:2px;}
 
 /* settlement */
 #settle .sh{font-size:22px;font-weight:800;text-align:center;letter-spacing:3px;margin:10px 0 4px;}
@@ -207,11 +226,6 @@ body{
 
 /* map / 剧情线（可视分支树） */
 #hud .cell{min-width:0;flex:1;}
-#hudMap{background:transparent;border:none;font-family:inherit;cursor:pointer;padding:2px 4px;align-items:center;}
-#hudMap:active{opacity:.6;}
-#hudMap .v{color:var(--accent);}
-#hudMap .v.saved{animation:savedflash 1.1s ease;}
-@keyframes savedflash{0%{color:#5A7D5A;opacity:1;}100%{color:var(--accent);opacity:1;}}
 #map{position:fixed;inset:0;background:rgba(42,38,32,.45);z-index:30;display:none;}
 #map .sheet{position:absolute;left:0;right:0;bottom:0;max-height:86dvh;background:var(--bg);
   border-radius:22px 22px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
@@ -223,7 +237,7 @@ body{
 .sheet-sub{font-size:12px;color:var(--muted);margin:3px 0 6px;flex:0 0 auto;}
 .sheet-close{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);
   font-size:15px;color:var(--muted);font-family:inherit;cursor:pointer;line-height:1;flex:0 0 auto;}
-.tree-wrap{overflow-y:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch;}
+.tree-wrap{overflow:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch;}
 .tree{position:relative;margin:4px 0 6px;}
 .tsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
 .tnode{position:absolute;width:52px;height:52px;opacity:0;animation:tnodeIn .4s ease forwards;z-index:2;}
@@ -242,9 +256,19 @@ body{
 .tinfo .tt{font-size:14.5px;font-weight:800;}
 .tinfo .tn{font-size:11.5px;font-weight:700;}
 .tinfo .tlk{font-size:11px;color:var(--muted);}
-.tchip{position:absolute;left:92px;right:4px;border:1.5px solid var(--line);border-radius:999px;
-  background:var(--card);padding:5px 12px;font-size:13px;line-height:1.3;cursor:pointer;
-  display:flex;align-items:center;gap:8px;opacity:0;animation:tnodeIn .4s ease forwards;z-index:2;}
+.tchip{position:absolute;border:1.5px solid var(--line);border-radius:999px;
+  background:var(--card);padding:3px 7px;font-size:11px;line-height:1.2;cursor:pointer;
+  display:flex;align-items:center;gap:3px;opacity:0;animation:tnodeIn .4s ease forwards;z-index:2;
+  white-space:nowrap;transform:translate(-50%,0);max-width:96px;overflow:hidden;}
+.tnodex{position:absolute;transform:translate(-50%,0);border:1.5px solid var(--ink);border-radius:10px;
+  background:var(--card);padding:4px 10px;font-size:12px;font-weight:800;line-height:1.2;
+  white-space:nowrap;z-index:2;opacity:0;animation:tnodeIn .4s ease forwards;}
+.tnodex.dec{background:var(--paper);}
+.tnodex.end.lit{border-color:#B4552D;color:#B4552D;}
+.tnodex.end{color:var(--muted);border-style:dashed;font-size:11.5px;}
+.tmerge{position:absolute;width:8px;height:8px;border-radius:50%;background:#D8CFC0;transform:translate(-50%,-50%);z-index:1;}
+.tsvg .edge{fill:none;stroke-linecap:round;}
+.tlegend{flex:0 0 auto;font-size:10.5px;color:var(--muted);text-align:center;padding-top:6px;border-top:1px dashed var(--line);margin-top:4px;}
 .tchip:active{transform:scale(.97);}
 .tchip b{width:18px;height:18px;border-radius:50%;background:var(--paper);border:1px solid #D8C9A8;
   font-size:10px;display:flex;align-items:center;justify-content:center;flex:0 0 18px;font-weight:800;color:var(--muted);}
@@ -257,9 +281,11 @@ body{
 .tach span.on{border-color:#B4552D;color:#B4552D;font-weight:700;}
 
 /* log 剧情回顾 */
-#logBtn{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:5;
-  font-size:11px;color:var(--muted);background:rgba(250,247,240,.92);border:1px solid var(--line);
-  border-radius:999px;padding:4px 12px;font-family:inherit;box-shadow:0 1px 3px rgba(42,38,32,.08);}
+#toolbar{display:flex;gap:8px;padding:6px 16px 7px;border-bottom:1px dashed var(--line);flex:0 0 auto;background:var(--bg);}
+#toolbar .tbtn{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:3px 12px;font-family:inherit;cursor:pointer;}
+#toolbar .tbtn:active{transform:translateY(1px);}
+#toolbar #hMap{color:var(--accent);font-weight:700;}
 #logov{position:fixed;inset:0;background:rgba(42,38,32,.45);z-index:31;display:none;}
 #logov .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;background:var(--bg);
   border-radius:22px 22px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
@@ -299,10 +325,12 @@ body{
     <div class="cell"><span class="k">现金</span><span class="v cash" id="hCash">3,000</span></div>
     <div class="cell"><span class="k">口碑</span><span class="v" id="hRep">没人看好</span></div>
     <div class="cell"><span class="k">人手</span><span class="v" id="hStaff">2</span></div>
-    <button class="cell mapcell" id="hudMap" type="button"><span class="k">剧情线</span><span class="v" id="hMap">0/3</span></button>
+  </div>
+  <div id="toolbar" style="display:none">
+    <button class="tbtn" id="logBtn" type="button">记录</button>
+    <button class="tbtn" id="hudMap" type="button">剧情图鉴 <span id="hMap">0/3</span></button>
   </div>
   <div id="delta"></div>
-  <button id="logBtn" type="button">记录</button>
   <div id="stage"></div>
   <div id="acts"></div>
   <div id="cover" style="display:none"></div>
@@ -854,12 +882,31 @@ function renderDeath(nd){
   if(firstTime){ achToast('deal'); }
 }
 
-/* ---------- 剧情线（可视分支树） ---------- */
+/* ---------- 剧情图鉴（纵向决策树） ---------- */
 var DEC_META = [
   {node:'s03', title:'冷柜逼债', who:'债主', img:1, opts:{a:'付八百', b:'签欠条'}},
   {node:'s09', title:'席位风波', who:'刘顺', img:2, opts:{a:'补货', b:'换菜', c:'转席'}},
   {node:'s14', title:'欠薪难题', who:'陈姐', img:4, opts:{a:'结薪', b:'退款'}}
 ];
+
+/* 树坐标（容器 366 宽） */
+var TREE = {
+  w: 358, h: 620,
+  start:{x:179, y:12, label:'今晚开店'},
+  d1:{x:179, y:64, title:'冷柜逼债', stamp:'决定一'},
+  b1a:{x:118, y:114}, b1b:{x:240, y:114},
+  m1:{x:179, y:160},
+  d2:{x:179, y:206, title:'席位风波', stamp:'决定二'},
+  b2a:{x:56, y:256}, b2b:{x:179, y:256}, b2c:{x:300, y:256},
+  m2:{x:179, y:302},
+  d3:{x:179, y:348, title:'欠薪难题', stamp:'决定三'},
+  b3a:{x:118, y:398}, b3b:{x:240, y:398},
+  m3:{x:179, y:444},
+  fail:{x:52, y:348, label:'上菜崩了'},
+  e1:{x:64, y:545, label:'没撑住'},
+  e2:{x:179, y:545, label:'今晚不关门'},
+  e3:{x:296, y:545, label:'合作愉快'}
+};
 
 function renderMap(){
   var ov = document.getElementById('map');
@@ -874,122 +921,116 @@ function renderMap(){
   try{ ach = JSON.parse(localStorage.getItem('ot_ach')||'[]'); }catch(e){}
   var tr = {};
   try{ tr = JSON.parse(localStorage.getItem('ot_tree')||'{}'); }catch(e){}
-  var settled = !!S._settled;
 
-  var W = 358;
-  var NX = 8, NW = 52, CX = 92, NCX = NX + NW/2;
-  var y = 10, idx = 0;
-  var nodes = [], chips = [], segs = [];
-  function delay(){ idx += 1; return (idx*70)+'ms'; }
+  var T = TREE;
+  var html = '<div class="tree" style="width:'+T.w+'px;height:'+T.h+'px">';
+  html += '<svg class="tsvg" viewBox="0 0 '+T.w+' '+T.h+'" width="'+T.w+'" height="'+T.h+'"></svg>';
 
-  nodes.push({y:y, img:IMG[1], cls:'pass', stamp:'开场', title:'打烊之后', who:'', d:delay()});
-  var openY = y;
-  y += 64;
-
-  DEC_META.forEach(function(dec, di){
+  /* 结局点亮状态 */
+  var endLit = {e1: ach.indexOf('hold')>=0, e2: ach.indexOf('open_tonight')>=0, e3: ach.indexOf('deal')>=0};
+  /* 分支状态 */
+  function chipCls(node, k){
     var ent = null;
-    for(var i=0;i<H.length;i++){ if(H[i].node===dec.node){ ent = H[i]; } }
-    var isCur = S.node === dec.node;
-    var visited = ent || isCur || (tr[dec.node] && Object.keys(tr[dec.node]).length > 0);
-    var cls = ent ? (isCur ? 'cur' : 'pass') : 'lock';
-    nodes.push({y:y, img:AVATARS[dec.who] ? AVATARS[dec.who].img : IMG[dec.img], cls:cls,
-      stamp:'决定'+('一二三'[di]), title:dec.title,
-      who:dec.who, d:delay(), isDec:true, di:di,
-      lockNote: (!ent && !isCur) ? (visited ? '本局未到' : '尚未解锁') : (isCur ? '等待选择' : '')});
-    y += 60;
-    ['a','b','c'].forEach(function(k){
-      if(!dec.opts[k]) return;
-      var picked = ent && ent.picked===k;
-      var ever = visited;
-      chips.push({node:dec.node, k:k, label:dec.opts[k], y:y, picked:picked, d:delay(), ever:ever});
-      y += 34;
-    });
-    segs.push({y1:y-2, y2:y+6, status:(ent||isCur)?'pass':(visited?'visited':'lock')});
-    y += 12;
+    for(var i=0;i<H.length;i++){ if(H[i].node===node){ ent = H[i]; } }
+    var picked = ent && ent.picked===k;
+    var ever = !!(tr[node] && tr[node][k]);
+    return {cls: picked ? ' on' : (ever ? ' tried' : ' unvisited'), tag:
+      picked ? '<span style="font-size:9.5px;color:#6B8B52;">●本局</span>' :
+      (ever ? '<span style="font-size:9.5px;color:#C9A15A;">✓</span>' : '<span style="font-size:9.5px;color:#C8BEB0;">·</span>')};
+  }
+
+  /* 节点 */
+  function nodeHtml(pos, label, cls, extra){
+    return '<div class="'+cls+'" style="left:'+pos.x+'px;top:'+pos.y+'px;'+(extra||'')+'">'+label+'</div>';
+  }
+  html += '<div class="tnodex dec" style="left:'+T.start.x+'px;top:'+T.start.y+'px;background:var(--ink);color:#FFF8EE;">今晚开店</div>';
+  html += '<div class="tnodex dec" style="left:'+T.d1.x+'px;top:'+T.d1.y+'px;animation-delay:.05s">冷柜逼债</div>';
+  html += '<div class="tnodex dec" style="left:'+T.d2.x+'px;top:'+T.d2.y+'px;animation-delay:.1s">席位风波</div>';
+  html += '<div class="tnodex dec" style="left:'+T.d3.x+'px;top:'+T.d3.y+'px;animation-delay:.15s">欠薪难题</div>';
+  ['m1','m2','m3'].forEach(function(m){ html += '<div class="tmerge" style="left:'+T[m].x+'px;top:'+T[m].y+'px;"></div>'; });
+  html += '<div class="tnodex end" style="left:'+T.fail.x+'px;top:'+T.fail.y+'px;animation-delay:.2s;cursor:default;">上菜崩了</div>';
+
+  var chipDefs = [
+    ['b1a','s03','a',T.b1a],['b1b','s03','b',T.b1b],
+    ['b2a','s09','a',T.b2a],['b2b','s09','b',T.b2b],['b2c','s09','c',T.b2c],
+    ['b3a','s14','a',T.b3a],['b3b','s14','b',T.b3b]
+  ];
+  chipDefs.forEach(function(cd, i){
+    var node = cd[1], k = cd[2], pos = cd[3];
+    var st = chipCls(node, k);
+    var idx = ['a','b','c'].indexOf(k);
+    html += '<div class="tchip'+st.cls+'" data-node="'+node+'" data-k="'+k+
+      '" style="left:'+pos.x+'px;top:'+pos.y+'px;animation-delay:'+(0.06*i+0.1)+'s">'+
+      '<b style="width:15px;height:15px;border-radius:50%;background:var(--paper);border:1px solid #D8C9A8;font-size:9px;display:flex;align-items:center;justify-content:center;">'+
+      ('ABC'[idx])+'</b>'+DEC_META.filter(function(d){return d.node===node;})[0].opts[k]+st.tag+'</div>';
   });
 
-  segs.push({y1:y-6, y2:y+16, status:settled?'pass':'lock'});
-  var endingName = ach.indexOf('deal')>=0 ? '合作愉快' : '今晚不关门';
-  nodes.push({y:y+20, img:HERO, cls:settled?'pass':'lock', stamp:'结局', title:settled?endingName:'散席结算', who:'', d:delay()});
-  var totalH = y+20+82;
-
-  var html = '<div class="tree" style="height:'+totalH+'px">';
-  html += '<svg class="tsvg" viewBox="0 0 '+W+' '+totalH+'" preserveAspectRatio="none"></svg>';
-  nodes.forEach(function(n){
-    html += '<div class="tnode '+n.cls+'" style="top:'+n.y+'px;left:'+NX+'px;animation-delay:'+n.d+'">'+
-      '<img src="'+n.img+'" alt=""></div>';
-    var whoHtml = n.who && AVATARS[n.who] ? '<span class="tn" style="color:'+AVATARS[n.who].color+'">'+n.who+'</span>' : '';
-    var note = n.lockNote ? '<span class="tlk">'+n.lockNote+'</span>' : '';
-    html += '<div class="tinfo" style="top:'+(n.y+6)+'px;animation-delay:'+n.d+'">'+
-      '<div><span class="stamp">'+n.stamp+'</span><span class="tt">'+n.title+'</span></div>'+
-      '<div>'+whoHtml+' '+note+'</div></div>';
-  });
-  chips.forEach(function(c){
-    var wasTried = tr[c.node] && tr[c.node][c.k];
-    var cls = c.picked ? ' on' : (wasTried ? ' tried' : '');
-    if(!c.ever){ cls += ' unvisited'; }
-    var tag = c.picked ? '<span style="margin-left:auto;font-size:10px;color:#6B8B52;">● 本局</span>'
-      : (wasTried ? '<span style="margin-left:auto;font-size:10px;color:#C9A15A;">✓ 试过</span>'
-      : (c.ever ? '' : '<span style="margin-left:auto;font-size:10px;color:#C8BEB0;">未走过</span>'));
-    html += '<div class="tchip'+cls+'" data-node="'+c.node+'" data-k="'+c.k+
-      '" style="top:'+c.y+'px;animation-delay:'+c.d+'"><b>'+(c.k==='a'?'A':c.k==='b'?'B':'C')+'</b>'+c.label+tag+'</div>';
+  /* 结局三枚 */
+  [['e1',T.e1],['e2',T.e2],['e3',T.e3]].forEach(function(ep){
+    var lit = endLit[ep[0]];
+    html += '<div class="tnodex end'+(lit?' lit':'')+'" data-end="'+ep[0]+'" style="left:'+ep[1].x+'px;top:'+ep[1].y+'px;animation-delay:.3s;transform:translate(-50%,0)">'+
+      (lit ? '★ ' : '')+ep[1].label+'</div>';
   });
   html += '</div>';
-  html += '<div class="tfoot"><div class="tstat">已解锁路线 '+unlocked.length+'/8 · 点分支或头像，回到该决定重选；之后的进度会重来<br>暖色名字 = 自己人　冷色 = 对头</div>'+
-    '<div class="tach">'+
-    '<span class="'+(ach.indexOf('open_tonight')>=0?'on':'')+'">● 今晚不关门'+(ach.indexOf('open_tonight')>=0?'':'（未解锁）')+'</span>'+
-    '<span class="'+(ach.indexOf('deal')>=0?'on':'')+'">● 合作愉快'+(ach.indexOf('deal')>=0?'':'（未解锁）')+'</span>'+
-    '<span class="'+(ach.indexOf('hold')>=0?'on':'')+'">● 这一晚没撑住'+(ach.indexOf('hold')>=0?'':'（未解锁）')+'</span>'+
-    '</div></div>';
-  var ts = treeStats();
-  sheet.innerHTML = '<div class="sheet-head"><span class="sheet-title">今晚的选择</span>'+
-    '<button class="sheet-close" id="mapClose" type="button">✕</button></div>'+
-    '<div class="sheet-sub">剧情图鉴 · 分支 '+ts.tried+'/'+ts.total+' · 结局 '+ts.ends+'/3</div>'+
-    '<div class="tree-wrap" id="treeWrap">'+html+'</div>';
 
-  // SVG 连线
+  var ts = treeStats();
+  var endCount = 0;
+  ['open_tonight','deal','hold'].forEach(function(id){ if(ach.indexOf(id)>=0){ endCount += 1; } });
+  sheet.innerHTML = '<div class="sheet-head"><span class="sheet-title">剧情图鉴</span>'+
+    '<button class="sheet-close" id="mapClose" type="button">✕</button></div>'+
+    '<div class="sheet-sub">路线 '+unlocked.length+'/8 · 结局 '+endCount+'/3 · 分支已试 '+ts.tried+'/'+ts.total+'</div>'+
+    '<div class="tree-wrap" id="treeWrap">'+html+'</div>'+
+    '<div class="tlegend">暖色名字 = 自己人　冷色名字 = 对头　·　金线 = 走过的路</div>';
+
+  /* SVG 连线 */
   var svg = sheet.querySelector('.tsvg');
   var NS = 'http://www.w3.org/2000/svg';
-  var ai = 0;
-  function delay2(){ ai += 1; return (280 + ai*110)+'ms'; }
-  function mkPath(d, stroke, w, dash, animate){
-    var p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', d); p.setAttribute('fill', 'none');
-    p.setAttribute('stroke', stroke); p.setAttribute('stroke-width', w);
-    if(dash) p.setAttribute('stroke-dasharray', dash);
-    p.setAttribute('stroke-linecap', 'round');
+  function cx(p){ return p.x; }
+  function cy(p){ return p.y + 16; }
+  function edge(x1,y1,x2,y2,stroke,w,dash){
+    var p = document.createElementNS(NS,'path');
+    var mx = (x1+x2)/2;
+    p.setAttribute('d','M '+x1+' '+y1+' C '+mx+' '+(y1+18)+', '+mx+' '+(y2-18)+', '+x2+' '+y2);
+    p.setAttribute('class','edge');
+    p.setAttribute('stroke',stroke); p.setAttribute('stroke-width',w);
+    if(dash) p.setAttribute('stroke-dasharray',dash);
     svg.appendChild(p);
-    if(animate){
-      var L = p.getTotalLength();
-      p.style.strokeDasharray = L;
-      p.style.strokeDashoffset = L;
-      p.getBoundingClientRect();
-      p.style.transition = 'stroke-dashoffset .7s ease '+delay2();
-      p.style.strokeDashoffset = '0';
-    }
-    return p;
   }
-  var nodeYs = [];
-  nodes.forEach(function(n){ nodeYs.push(n.y); });
-  var prevY = openY + NW;
-  segs.forEach(function(sg){
-    var passed = sg.status === 'pass';
-    var visited = sg.status === 'visited';
-    mkPath('M '+NCX+' '+prevY+' L '+NCX+' '+sg.y2,
-      passed || visited ? '#C9A15A' : '#D8CFC0', passed ? 3 : (visited ? 2 : 1.5),
-      passed ? null : '4 4', passed);
-    prevY = sg.y2;
+  var NEU='#D8CFC0';
+  function stColor(node,k){
+    var st = chipCls(node,k);
+    if(st.cls.indexOf(' on')>=0) return {c:'#B4552D',w:2.5};
+    if(st.cls.indexOf(' tried')>=0) return {c:'#C9A15A',w:2};
+    return {c:'#CBBFA8',w:1.4,d:'3 3'};
+  }
+  /* 主干（端点贴节点边缘，不穿进卡片） */
+  edge(cx(T.start),T.start.y+27,cx(T.d1),T.d1.y,NEU,1.6);
+  edge(cx(T.d1),T.d1.y+35,cx(T.b1a),T.b1a.y,stColor('s03','a').c,stColor('s03','a').w,stColor('s03','a').d);
+  edge(cx(T.d1),T.d1.y+35,cx(T.b1b),T.b1b.y,stColor('s03','b').c,stColor('s03','b').w,stColor('s03','b').d);
+  edge(cx(T.b1a),T.b1a.y+25,cx(T.m1),T.m1.y,NEU,1.2);
+  edge(cx(T.b1b),T.b1b.y+25,cx(T.m1),T.m1.y,NEU,1.2);
+  edge(cx(T.m1),T.m1.y,cx(T.d2),T.d2.y,NEU,1.6);
+  ['a','b','c'].forEach(function(k){
+    var pos = k==='a'?T.b2a:(k==='b'?T.b2b:T.b2c);
+    var sc = stColor('s09',k);
+    edge(cx(T.d2),T.d2.y+35,cx(pos),pos.y,sc.c,sc.w,sc.d);
   });
-  chips.forEach(function(c){
-    var di = 0;
-    for(var i=0;i<DEC_META.length;i++){ if(DEC_META[i].node===c.node){ di=i; } }
-    var decY = nodeYs[di+1];
-    var wasTried = tr[c.node] && tr[c.node][c.k];
-    var d = 'M '+NCX+' '+(decY+NW)+' C '+(NCX+30)+' '+(decY+NW+10)+', '+(CX-30)+' '+(c.y+13)+', '+(CX-2)+' '+(c.y+13);
-    mkPath(d, c.picked ? '#6B8B52' : (wasTried ? '#C9A15A' : '#D8CFC0'),
-      c.picked ? 2.5 : (wasTried ? 2 : 1.5), c.picked ? null : '4 4', c.picked);
+  edge(cx(T.b2a),T.b2a.y+25,cx(T.m2),T.m2.y,NEU,1.2);
+  edge(cx(T.b2b),T.b2b.y+25,cx(T.m2),T.m2.y,NEU,1.2);
+  edge(cx(T.m2),T.m2.y,cx(T.d3),T.d3.y,NEU,1.6);
+  ['a','b'].forEach(function(k){
+    var pos = k==='a'?T.b3a:T.b3b;
+    var sc = stColor('s14',k);
+    edge(cx(T.d3),T.d3.y+35,cx(pos),pos.y,sc.c,sc.w,sc.d);
   });
+  edge(cx(T.b3a),T.b3a.y+25,cx(T.m3),T.m3.y,NEU,1.2);
+  edge(cx(T.b3b),T.b3b.y+25,cx(T.m3),T.m3.y,NEU,1.2);
+  /* 汇入结局 */
+  edge(cx(T.m3),T.m3.y,cx(T.e2),T.e2.y,NEU,1.6);
+  edge(cx(T.b2c),T.b2c.y+25,cx(T.e3),T.e3.y,NEU,1.2,'4 4');
+  edge(cx(T.fail),T.fail.y+25,cx(T.e1),T.e1.y,NEU,1.2,'4 4');
 
+  /* 交互 */
   sheet.querySelector('#mapClose').onclick = closeMap;
   ov.onclick = function(e){ if(e.target === ov){ closeMap(); } };
   sheet.querySelectorAll('.tchip').forEach(function(el){
@@ -997,35 +1038,28 @@ function renderMap(){
       var node = el.dataset.node;
       var ent = null;
       for(var i=0;i<(S.history||[]).length;i++){ if(S.history[i].node===node){ ent = S.history[i]; } }
-      if(!ent){ mgToastMap('还没走到这一步'); return; }
+      if(!ent){ mgToastMap('本局没走到这个决定'); return; }
       askJump(node, ent);
     };
   });
-  sheet.querySelectorAll('.tnode').forEach(function(el, i){
-    if(i===0 || i===nodes.length-1) return;
-    el.style.cursor = 'pointer';
+  sheet.querySelectorAll('.tnodex.end').forEach(function(el){
     el.onclick = function(){
-      var dec = DEC_META[i-1];
-      var ent = null;
-      for(var j=0;j<(S.history||[]).length;j++){ if(S.history[j].node===dec.node){ ent = S.history[j]; } }
-      if(!ent){ mgToastMap('继续剧情后解锁'); return; }
-      askJump(dec.node, ent);
+      var v = el.dataset.end;
+      if(v && endLit[v]){ mgToastMap('★ '+el.textContent.replace('★ ','')+' ——之前拿到过'); }
+      else if(v){ mgToastMap('还没解锁这个结局'); }
     };
   });
-  var curIdx = -1;
-  nodes.forEach(function(n, i){ if(n.cls==='cur'){ curIdx = i; } });
-  if(curIdx<0){ nodes.forEach(function(n, i){ if(n.cls==='pass' && n.isDec){ curIdx = i; } }); }
-  if(curIdx>0){
-    var tw = sheet.querySelector('#treeWrap');
-    tw.scrollTop = Math.max(0, nodes[curIdx].y - tw.clientHeight/2 + 30);
-  }
+  /* 视口滚到顶部，便于从树根看起 */
+  var tw = sheet.querySelector('#treeWrap');
+  tw.scrollTop = 0;
   syncHud();
 }
+
 function closeMap(){
   var ov = document.getElementById('map');
   var sheet = document.getElementById('mapSheet');
   sheet.classList.remove('open');
-  setTimeout(function(){ ov.style.display='none'; }, 360);
+  setTimeout(function(){ ov.style.display='none'; }, 340);
 }
 
 function showDealConfirm(onYes){
@@ -1533,6 +1567,8 @@ function lineHtml(l, i){
 function render(){
   var nd = NODES[S.node];
   hud.style.display = nd.cover ? 'none' : 'flex';
+  var tb = document.getElementById('toolbar');
+  if(tb) tb.style.display = nd.cover ? 'none' : 'flex';
   if(nd.onEnter && !S.entered[S.node]){
     S.entered[S.node] = 1;
     nd.onEnter();
@@ -1648,9 +1684,8 @@ function saveTick(){
   _lastTick = now;
   var el = document.getElementById('hMap');
   if(!el) return;
-  el.classList.remove('saved');
-  void el.offsetWidth;
-  el.classList.add('saved');
+  el.style.color = '#5A7D5A';
+  setTimeout(function(){ el.style.color = ''; }, 900);
 }
 
 function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -1662,18 +1697,28 @@ function renderCover(){
   var sv = loadSave();
   var resumable = sv && sv.node !== 'cover';
   cov.innerHTML =
-    '<div class="brand">'+
-      '<h1>这家店<br>今晚不关门</h1>'+
-      '<div class="tagline">回春楼 · 第一夜《十二桌》</div>'+
-      '<div class="hook">全城都等你关门。<br>你偏要今晚把店开起来。</div>'+
-      '<div class="hook" style="font-size:15px;color:#8A7A6A;">师傅走后，店、围裙、一笔账，都留给了你。<br>他有一手绝活。你，还没亮过。</div>'+
-      '<div class="meta">单机短篇 · 约 6 分钟 · 存档自动保留</div>'+
+    '<div class="cv-top">'+
+      '<div class="signboard">'+
+        '<div class="lamp"></div>'+
+        '<span class="pillar l"></span><span class="pillar r"></span>'+
+        '<h1>这家店<br>今晚不关门</h1>'+
+        '<div class="chop">回春<br>楼印</div>'+
+      '</div>'+
+      '<div class="sub">第一夜 · 十二桌</div>'+
+      '<div class="receipt">'+
+        '<div class="rt">收 条</div>'+
+        '今收到寿宴十二桌全款。<br>'+
+        '此据。<br>'+
+        '<div class="rs"><span>回春楼 · 收讫</span><span>三十年前 立</span></div>'+
+      '</div>'+
+      '<div class="pitch">全城都等你关门。<br>你偏要今晚把店开起来。</div>'+
     '</div>'+
     '<div class="cbtns">'+
       (resumable ? '<button class="btn ghost" id="cvResume" type="button">继续这一晚</button>' : '')+
       '<button class="btn primary" id="cvStart" type="button">今晚开店</button>'+
-      '<button class="btn ghost" id="cvMap" type="button" style="margin-top:8px;padding:8px 16px;box-shadow:none;">分支树</button>'+
-      '<button class="btn ghost" id="cvClear" type="button" style="margin-top:6px;padding:6px 16px;box-shadow:none;font-size:13px;">清除进度</button>'+
+      '<button class="btn ghost" id="cvMap" type="button" style="margin-top:8px;padding:8px 16px;box-shadow:none;">剧情图鉴</button>'+
+      '<button id="cvClear" type="button" style="display:block;margin:12px auto 0;background:none;border:none;color:#B49B6C;font-size:11px;letter-spacing:1px;text-decoration:underline;font-family:inherit;">清除进度</button>'+
+      '<div class="meta">单机短篇 · 约 6 分钟 · 进度自动保存</div>'+
     '</div>';
   document.getElementById('cvStart').onclick = function(){
     if(resumable){

@@ -142,7 +142,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     });
     assert(chips.includes('tried'), `重开后 a 选项应带 tried: "${chips}"`);
     const progress = await p.evaluate(() => document.querySelector('.sheet-sub').textContent);
-    assert(progress.includes('分支 1/7'), `收集进度显示异常: "${progress}"`);
+    assert(progress.includes('分支已试 1/7'), `收集进度显示异常: "${progress}"`);
     await ctx.close();
   }
 
