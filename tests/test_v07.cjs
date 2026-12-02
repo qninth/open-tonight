@@ -83,7 +83,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(300);
     await p.evaluate(() => {
-      const opts = [...document.querySelectorAll('#map .tchip')];
+      const opts = [...document.querySelectorAll('#map .ott-chip')];
       opts.find(o => o.dataset.node === 's03' && o.dataset.k === 'a').click();
     });
     await sleep(250);
@@ -137,7 +137,7 @@ await advance(p); await advance(p); await advance(p); // -> dead1
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(300);
     await p.evaluate(() => {
-      const opts = [...document.querySelectorAll('#map .tchip')];
+      const opts = [...document.querySelectorAll('#map .ott-chip')];
       opts.find(o => o.dataset.node === 's09' && o.dataset.k === 'b').click();
     });
     await sleep(250);

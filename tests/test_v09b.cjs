@@ -100,7 +100,7 @@ function inView(sel) {
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(500);
     await p.evaluate(() => {
-      const el = [...document.querySelectorAll('#map .tchip')].find(c => c.dataset.node === 's09' && c.dataset.k === 'b');
+      const el = [...document.querySelectorAll('#map .ott-chip')].find(c => c.dataset.node === 's09' && c.dataset.k === 'b');
       el.click();
     });
     await sleep(250);
@@ -126,8 +126,8 @@ function inView(sel) {
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(600);
     const mid = await p.evaluate(() => {
-      const a = [...document.querySelectorAll('#map .tchip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'a');
-      const bb = [...document.querySelectorAll('#map .tchip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'b');
+      const a = [...document.querySelectorAll('#map .ott-chip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'a');
+      const bb = [...document.querySelectorAll('#map .ott-chip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'b');
       return { aCls: a.className, aTxt: a.textContent, bCls: bb.className };
     });
     assert(mid.aCls.includes('on') && mid.aTxt.includes('本局'), `本局选中态异常: ${JSON.stringify(mid)}`);
@@ -142,13 +142,13 @@ function inView(sel) {
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(600);
     const fresh = await p.evaluate(() => {
-      const a = [...document.querySelectorAll('#map .tchip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'a');
+      const a = [...document.querySelectorAll('#map .ott-chip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'a');
       return a ? { cls: a.className, txt: a.textContent } : null;
     });
     assert(fresh && fresh.cls.includes('tried') && (fresh.txt.includes('✓') || fresh.txt.includes('试过')), `跨局 tried 态异常: ${JSON.stringify(fresh)}`);
     // 本局未到 → 点它弹 toast 不可跳
     await p.evaluate(() => {
-      const a = [...document.querySelectorAll('#map .tchip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'a');
+      const a = [...document.querySelectorAll('#map .ott-chip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'a');
       a.click();
     });
     await sleep(400);

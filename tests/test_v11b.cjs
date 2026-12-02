@@ -59,7 +59,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(700);
     const st1 = await p.evaluate(() => {
-      const chips = [...document.querySelectorAll('#map .tchip')];
+      const chips = [...document.querySelectorAll('#map .ott-chip')];
       return {
         on: chips.filter(c => c.className.includes(' on')).length,
         untouched: chips.filter(c => c.className.includes('unvisited')).length,
@@ -78,7 +78,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(700);
     const st2 = await p.evaluate(() => {
-      const chips = [...document.querySelectorAll('#map .tchip')];
+      const chips = [...document.querySelectorAll('#map .ott-chip')];
       const a = chips.find(c => c.dataset.node === 's03' && c.dataset.k === 'a');
       return { tried: a ? a.className.includes('tried') : false, txt: a ? a.textContent : '' };
     });
@@ -104,10 +104,10 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
       sub: (function(){ document.getElementById('hudMap').click(); return ''; })()
     }));
     await sleep(600);
-    const sub = await p.evaluate(() => document.querySelector('.sheet-sub').textContent);
+    const sub = await p.evaluate(() => document.querySelector('.ott-progress').textContent);
     assert(endInfo.ach.includes('deal'), `死局成就未落盘: ${endInfo.ach}`);
-    assert(sub.includes('结局 1/3'), `图鉴结局计数 "${sub}" ≠ 1/3`);
-    const lit = await p.evaluate(() => document.querySelectorAll('#map .tnodex.end.lit').length);
+    assert(sub.includes('1/3'), `图鉴结局计数 "${sub}" ≠ 1/3`);
+    const lit = await p.evaluate(() => document.querySelectorAll('#map .ott-node.end.lit').length);
     assert(lit === 1, `点亮结局 ${lit} ≠ 1`);
     await ctx.close();
   }

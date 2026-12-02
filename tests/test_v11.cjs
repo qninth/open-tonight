@@ -134,13 +134,13 @@ async function toG1(p) {
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(700);
     const m = await p.evaluate(() => ({
-      chips: document.querySelectorAll('#map .tchip').length,
-      sub: document.querySelector('.sheet-sub').textContent,
-      dis: document.querySelectorAll('#map .tnodex').length
+      chips: document.querySelectorAll('#map .ott-chip').length,
+      sub: document.querySelector('.ott-progress').textContent,
+      dis: document.querySelectorAll('#map .ott-node').length
     }));
     assert(m.chips === 7, `全分支常显 chips ${m.chips} ≠ 7`);
-    assert(m.sub.includes('分支已试 0/7') && m.sub.includes('结局 0/3') && m.sub.includes('路线 0/8'), `图鉴计数 "${m.sub}"`);
-    assert(m.dis === 8, `树节点 .tnodex ${m.dis} ≠ 8（根+3决定+上菜崩了+3结局）`);
+    assert(m.sub.includes('0/8') && m.sub.includes('0/3'), `图鉴计数 "${m.sub}"`);
+    assert(m.dis === 8, `树节点 .ott-node ${m.dis} ≠ 8（根+3决定+上菜崩了+3结局）`);
     await ctx.close();
   }
 

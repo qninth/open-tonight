@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- open-tonight v0.12.0 build: template (images inlined by build_html.py) -->
+<!-- open-tonight v0.13.0 build: template (images inlined by build_html.py) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -155,18 +155,19 @@ body{
 /* minigame 原有 */
 .dish.extra{border-color:#C9A15A;background:#FBF3E4;}
 .dish.extra .dc i{color:#9C6B1E;}
-.mg{padding-top:4px;}
-.mg-head{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;}
+.mg{padding-top:2px;display:flex;flex-direction:column;height:100%;min-height:0;}
+.mg-head{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;flex:0 0 auto;}
 .mg-head .mg-title{letter-spacing:2px;}
 .mg-head .mg-timer{font-variant-numeric:tabular-nums;color:var(--accent);font-size:20px;}
-.mg-bar{height:6px;background:#EFE7D6;border-radius:3px;margin:10px 0 12px;overflow:hidden;}
+.mg-bar{height:5px;background:#EFE7D6;border-radius:3px;margin:6px 0 8px;overflow:hidden;flex:0 0 auto;}
 .mg-fill{height:100%;width:100%;background:#C9A15A;border-radius:3px;}
-.mg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.mg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:0 1 52dvh;min-height:0;}
+.mg-grid .mt{aspect-ratio:auto;min-height:0;}
 .mt{aspect-ratio:1/1;border:1.5px solid var(--line);border-radius:12px;background:var(--card);
   display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;position:relative;}
-.mt .mt-n{font-size:19px;font-weight:800;}
-.mt .mt-d{font-size:10px;color:var(--muted);line-height:1.2;max-width:100%;overflow:hidden;}
-.mt .mt-img{display:none;width:38px;height:38px;border-radius:8px;border:1px solid var(--line);margin-bottom:2px;}
+.mt .mt-n{font-size:15px;font-weight:800;line-height:1.1;}
+.mt .mt-d{font-size:9.5px;color:var(--muted);line-height:1.15;max-width:100%;overflow:hidden;white-space:nowrap;}
+.mt .mt-img{display:none;width:30px;height:30px;border-radius:7px;border:1px solid var(--line);margin-bottom:1px;}
 .mt.served .mt-img{display:block;}
 .mt.served{border-color:#6B8B52;background:#F2F6EA;}
 .mt.served .mt-d{color:#6B8B52;font-weight:700;}
@@ -179,17 +180,17 @@ body{
 .mg.low .mg-fill{animation:mgpulse .5s infinite;}
 .mg.low .mg-timer{animation:mgpulse .5s infinite;}
 .mg.shake{animation:shake .35s;}
-.mg-tray{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;min-height:56px;}
-.dish{display:flex;align-items:center;gap:8px;border:1.5px solid var(--ink);border-radius:12px;
-  background:var(--paper);padding:6px 10px 6px 6px;touch-action:none;user-select:none;position:relative;cursor:grab;}
-.dish img{width:42px;height:42px;border-radius:8px;border:1px solid var(--line);flex:0 0 42px;background:#EFE7D6;}
+.mg-tray{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:44px;flex:1 1 auto;overflow-y:auto;align-content:flex-start;padding-bottom:2px;}
+.dish{display:flex;align-items:center;gap:6px;border:1.5px solid var(--ink);border-radius:10px;
+  background:var(--paper);padding:4px 8px 4px 4px;touch-action:none;user-select:none;position:relative;cursor:grab;}
+.dish img{width:32px;height:32px;border-radius:7px;border:1px solid var(--line);flex:0 0 32px;background:#EFE7D6;}
 .dish .dc{display:flex;flex-direction:column;line-height:1.35;}
-.dish .dc b{font-size:13.5px;}
-.dish .dc i{font-style:normal;font-size:12px;color:var(--accent);font-weight:700;}
-.dish.lift{box-shadow:0 10px 24px rgba(42,38,32,.28);cursor:grabbing;}
+.dish .dc b{font-size:12px;}
+.dish .dc i{font-style:normal;font-size:10.5px;color:var(--accent);font-weight:700;}
+.dish.lift{box-shadow:0 10px 24px rgba(42,38,32,.28);cursor:grabbing;pointer-events:none;}
 .dish.sel{outline:3px solid var(--accent);outline-offset:2px;}
 .dish.done{opacity:.45;border-style:dashed;cursor:default;}
-.mg-hint{font-size:12px;color:var(--muted);margin-top:8px;text-align:center;}
+.mg-hint{font-size:11px;color:var(--muted);margin-top:4px;text-align:center;flex:0 0 auto;}
 .mg-msg{position:absolute;top:42%;left:50%;transform:translateX(-50%);background:rgba(42,38,32,.85);
   color:#fff;padding:6px 14px;border-radius:999px;font-size:13px;z-index:40;pointer-events:none;
   opacity:0;transition:opacity .2s;white-space:nowrap;}
@@ -237,7 +238,7 @@ body{
 .sheet-sub{font-size:12px;color:var(--muted);margin:3px 0 6px;flex:0 0 auto;}
 .sheet-close{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);
   font-size:15px;color:var(--muted);font-family:inherit;cursor:pointer;line-height:1;flex:0 0 auto;}
-.tree-wrap{overflow:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch;}
+.tree-wrap{overflow:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch;padding-bottom:10px;}
 .tree{position:relative;margin:4px 0 6px;}
 .tsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
 .tnode{position:absolute;width:52px;height:52px;opacity:0;animation:tnodeIn .4s ease forwards;z-index:2;}
@@ -580,8 +581,13 @@ function renderGame(nd){
     fill.style.background = frac<0.3 ? '#B4552D' : '#C9A15A';
     num.textContent = Math.max(0, Math.ceil(g.left/10));
     wrap.classList.toggle('low', frac<0.3);
-    /* 耐心衰减 */
+    /* 耐心衰减：只对已经出锅的批次计时 */
     Object.keys(g.pats).forEach(function(t){
+      var halfN = Math.ceil(g.def.dishes.length / 2);
+      var di = -1;
+      g.def.dishes.forEach(function(d, i2){ if (d[1] === +t) di = i2; });
+      var tableBatch = di < halfN ? 1 : 2;
+      if(tableBatch > g.batch) return;
       g.pats[t] -= 1;
       var cell = grid.querySelector('.mt[data-t="'+t+'"]');
       var bar = cell && cell.querySelector('.mt-pfill');
@@ -678,6 +684,12 @@ function serve(card, td, g){
   if(td.dataset.t === card.dataset.t){
     card.classList.remove('sel');
     card.classList.add('done');
+    setTimeout(function(){
+      card.style.transition = 'opacity .25s, transform .25s';
+      card.style.opacity = '0';
+      card.style.transform = 'scale(.9)';
+      setTimeout(function(){ card.style.display = 'none'; }, 260);
+    }, 260);
     var name = card.querySelector('b').textContent;
     if(card.classList.contains('extra')){
       gain(120, td.dataset.t+' 号桌加菜签收', '客人当场现结 120 元。');
@@ -882,31 +894,250 @@ function renderDeath(nd){
   if(firstTime){ achToast('deal'); }
 }
 
-/* ---------- 剧情图鉴（纵向决策树） ---------- */
-var DEC_META = [
-  {node:'s03', title:'冷柜逼债', who:'债主', img:1, opts:{a:'付八百', b:'签欠条'}},
-  {node:'s09', title:'席位风波', who:'刘顺', img:2, opts:{a:'补货', b:'换菜', c:'转席'}},
-  {node:'s14', title:'欠薪难题', who:'陈姐', img:4, opts:{a:'结薪', b:'退款'}}
-];
+/* ============================================================
+   剧情图鉴组件（独立模块）OtTree
+   用法：OtTree.mount(containerEl, {history, tree, ach, routes, onJump, onNote})
+   ============================================================ */
+var OtTree = (function(){
+  var CSS_ID = 'otTreeCss';
+  var CSS = [
+    '.ott-root{position:relative;width:100%;max-width:358px;margin:0 auto;padding:2px 0 4px;',
+    '  background-image:radial-gradient(rgba(201,161,90,.10) 1px, transparent 1px);',
+    '  background-size:14px 14px;}',
+    '.ott-canvas{position:relative;width:100%;}',
+    '.ott-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}',
+    '.ott-node{position:absolute;transform:translate(-50%,0);z-index:2;border-radius:12px;',
+    '  border:1.5px solid #2A2620;background:var(--card);padding:5px 12px;font-size:12.5px;',
+    '  font-weight:800;letter-spacing:1px;white-space:nowrap;box-shadow:0 2px 0 rgba(42,38,32,.08);',
+    '  opacity:0;animation:ottIn .35s ease forwards;}',
+    '.ott-node.start{background:var(--ink);color:#FFF8EE;border-color:var(--ink);font-size:13px;}',
+    '.ott-node.dec{background:linear-gradient(180deg,#FBF5E6,#F3EAD6);}',
+    '.ott-node.dec.visited{border-color:#B4552D;box-shadow:0 0 0 3px rgba(180,85,45,.10);}',
+    '.ott-node.dec.visited .ott-stamp{color:#B4552D;}',
+    '.ott-node.dec.seen{border-color:#C9933B;}',
+    '.ott-node.dec.seen .ott-stamp{color:#C9933B;}',
+    '.ott-node.dec.future{border-style:dashed;border-color:#D8CFC0;color:#9A8F7D;background:#FDFBF6;}',
+    '.ott-node.dec.future .ott-stamp{color:#C8BEB0;}',
+    '.ott-node.dec .ott-stamp{display:block;font-size:9px;letter-spacing:2px;color:#B49B6C;font-weight:600;margin-bottom:-1px;}',
+    '.ott-node.end{border-style:dashed;border-color:#D8CFC0;color:var(--muted);font-size:11.5px;border-radius:999px;font-weight:700;}',
+    '.ott-node.end.lit{border-style:solid;border-color:#B4552D;color:#B4552D;background:#FBEDE6;box-shadow:0 0 0 3px rgba(180,85,45,.10);}',
+    '.ott-merge{position:absolute;width:7px;height:7px;border-radius:50%;background:#D8CFC0;',
+    '  transform:translate(-50%,-50%);z-index:1;}',
+    '.ott-chip{position:absolute;transform:translate(-50%,0);z-index:2;display:flex;align-items:center;gap:4px;',
+    '  border:1.5px solid #E0D6C2;border-radius:999px;background:var(--card);padding:3px 8px;',
+    '  font-size:11px;line-height:1.25;cursor:pointer;white-space:nowrap;max-width:120px;overflow:hidden;',
+    '  opacity:0;animation:ottIn .35s ease forwards;transition:transform .15s, box-shadow .15s;}',
+    '.ott-chip:active{transform:translate(-50%,1px) scale(.98);}',
+    '.ott-chip .seal{width:15px;height:15px;border-radius:50%;border:1px solid #D8C9A8;background:var(--paper);',
+    '  font-size:9px;display:flex;align-items:center;justify-content:center;flex:0 0 15px;color:#8A7A6A;font-weight:800;}',
+    '.ott-chip.tried{border-color:#C9A15A;}',
+    '.ott-chip.tried .seal{background:#C9A15A;border-color:#C9A15A;color:#fff;}',
+    '.ott-chip.on{border-color:#B4552D;background:#FBEDE6;font-weight:700;box-shadow:0 0 0 3px rgba(180,85,45,.12);}',
+    '.ott-chip.on .seal{background:#B4552D;border-color:#B4552D;color:#fff;}',
+    '.ott-chip.unvisited{opacity:.55;border-style:dashed;}',
+    '.ott-tag{font-size:9px;margin-left:2px;}',
+    '.ott-legend-top{font-size:10.5px;color:var(--muted);text-align:center;padding:4px 0 6px;flex:0 0 auto;border-bottom:1px dashed var(--line);margin-bottom:4px;}',
+    '.ott-progress{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted);margin:2px 0 6px;}',
+    '.ott-dots{display:flex;gap:3px;}',
+    '.ott-dot{width:9px;height:9px;border-radius:50%;border:1px solid #D8C9A8;background:#fff;}',
+    '.ott-dot.lit{background:#C9A15A;border-color:#C9A15A;}',
+    '.ott-stars{display:flex;gap:4px;font-size:12px;line-height:1;}',
+    '.ott-star{color:#D8C9A8;}',
+    '.ott-star.lit{color:#B4552D;}',
+    '.ott-legend{font-size:10px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.7;}',
+    '@keyframes ottIn{from{opacity:0;transform:translate(-50%,8px);}to{opacity:1;transform:translate(-50%,0);}}'
+  ].join('');
 
-/* 树坐标（容器 366 宽） */
-var TREE = {
-  w: 358, h: 620,
-  start:{x:179, y:12, label:'今晚开店'},
-  d1:{x:179, y:64, title:'冷柜逼债', stamp:'决定一'},
-  b1a:{x:118, y:114}, b1b:{x:240, y:114},
-  m1:{x:179, y:160},
-  d2:{x:179, y:206, title:'席位风波', stamp:'决定二'},
-  b2a:{x:56, y:256}, b2b:{x:179, y:256}, b2c:{x:300, y:256},
-  m2:{x:179, y:302},
-  d3:{x:179, y:348, title:'欠薪难题', stamp:'决定三'},
-  b3a:{x:118, y:398}, b3b:{x:240, y:398},
-  m3:{x:179, y:444},
-  fail:{x:52, y:348, label:'上菜崩了'},
-  e1:{x:64, y:545, label:'没撑住'},
-  e2:{x:179, y:545, label:'今晚不关门'},
-  e3:{x:296, y:545, label:'合作愉快'}
-};
+  var LAYOUT = {
+    w: 358, h: 660,
+    start:{x:179, y:10, label:'今晚开店'},
+    d1:{x:179, y:62, stamp:'决定一', title:'冷柜逼债'},
+    b1a:{x:118, y:124}, b1b:{x:240, y:124},
+    m1:{x:179, y:180},
+    d2:{x:179, y:222, stamp:'决定二', title:'席位风波'},
+    b2a:{x:56, y:284}, b2b:{x:179, y:284}, b2c:{x:300, y:284},
+    m2:{x:179, y:340},
+    d3:{x:179, y:382, stamp:'决定三', title:'欠薪难题'},
+    b3a:{x:118, y:444}, b3b:{x:240, y:444},
+    m3:{x:179, y:500},
+    fail:{x:64, y:382, label:'上菜崩了'},
+    e1:{x:64, y:592, label:'没撑住'},
+    e2:{x:179, y:592, label:'今晚不关门'},
+    e3:{x:296, y:592, label:'合作愉快'}
+  };
+  var OPT_LABELS = {
+    s03:{a:'付八百', b:'签欠条'},
+    s09:{a:'补货', b:'换菜', c:'转席'},
+    s14:{a:'结薪', b:'退款'}
+  };
+
+  function mount(el, opts){
+    opts = opts || {};
+    if(!document.getElementById(CSS_ID)){
+      var st = document.createElement('style');
+      st.id = CSS_ID; st.textContent = CSS;
+      document.head.appendChild(st);
+    }
+    var H = opts.history || [];
+    var tr = opts.tree || {};
+    var ach = opts.ach || [];
+    var routes = opts.routes || [];
+    var T = LAYOUT;
+    var endLit = {e1: ach.indexOf('hold')>=0, e2: ach.indexOf('open_tonight')>=0, e3: ach.indexOf('deal')>=0};
+
+    function entOf(node){ var e=null; for(var i=0;i<H.length;i++){ if(H[i].node===node) e=H[i]; } return e; }
+    function stateOf(node,k){
+      var ent = entOf(node);
+      var picked = ent && ent.picked===k;
+      var ever = !!(tr[node] && tr[node][k]);
+      return picked ? 'on' : (ever ? 'tried' : 'unvisited');
+    }
+
+    var html = '<div class="ott-root"><div class="ott-canvas" style="height:'+T.h+'px">';
+    html += '<svg class="ott-svg" viewBox="0 0 '+T.w+' '+T.h+'" preserveAspectRatio="none"></svg>';
+    html += '<div class="ott-node start" style="left:'+T.start.x+'px;top:'+T.start.y+'px;animation-delay:.02s">'+T.start.label+'</div>';
+    ['d1','d2','d3'].forEach(function(dn, i){
+      var nodeId = ['s03','s09','s14'][i];
+      var ent2 = entOf(nodeId);
+      var seen = !!(tr[nodeId] && Object.keys(tr[nodeId]).length);
+      var dcls = ent2 ? ' visited' : (seen ? ' seen' : ' future');
+      html += '<div class="ott-node dec'+dcls+'" style="left:'+T[dn].x+'px;top:'+T[dn].y+'px;animation-delay:'+(0.06*i+0.06)+'s">'+
+        '<span class="ott-stamp">'+T[dn].stamp+'</span>'+T[dn].title+'</div>';
+    });
+    [['m1','s03'],['m2','s09'],['m3','s14']].forEach(function(m){
+      var entm = entOf(m[1]);
+      var mcol = entm ? '#B4552D' : ((tr[m[1]] && Object.keys(tr[m[1]]).length) ? '#C9933B' : '#D8CFC0');
+      html += '<div class="ott-merge" style="left:'+T[m[0]].x+'px;top:'+T[m[0]].y+'px;background:'+mcol+';"></div>';
+    });
+    html += '<div class="ott-node end" style="left:'+T.fail.x+'px;top:'+T.fail.y+'px;animation-delay:.2s;cursor:default">上菜崩了</div>';
+
+    var chipDefs = [
+      ['b1a','s03','a',T.b1a],['b1b','s03','b',T.b1b],
+      ['b2a','s09','a',T.b2a],['b2b','s09','b',T.b2b],['b2c','s09','c',T.b2c],
+      ['b3a','s14','a',T.b3a],['b3b','s14','b',T.b3b]
+    ];
+    chipDefs.forEach(function(cd, i){
+      var node=cd[1], k=cd[2], pos=cd[3];
+      var st = stateOf(node,k);
+      var tag = st==='on' ? '<span class="ott-tag" style="color:#B4552D">本局</span>'
+        : (st==='tried' ? '<span class="ott-tag" style="color:#C9A15A">✓</span>' : '');
+      html += '<div class="ott-chip '+st+'" data-node="'+node+'" data-k="'+k+
+        '" style="left:'+pos.x+'px;top:'+pos.y+'px;animation-delay:'+(0.05*i+0.12)+'s">'+
+        '<span class="seal">'+('ABC'['abc'.indexOf(k)])+'</span>'+OPT_LABELS[node][k]+tag+'</div>';
+    });
+    [['e1',T.e1],['e2',T.e2],['e3',T.e3]].forEach(function(ep){
+      var lit = endLit[ep[0]];
+      html += '<div class="ott-node end'+(lit?' lit':'')+'" data-end="'+ep[0]+'" style="left:'+ep[1].x+'px;top:'+ep[1].y+'px;animation-delay:.3s">'+
+        (lit?'★ ':'○ ')+ep[1].label+'</div>';
+    });
+    html += '</div>';
+
+    /* 进度行 */
+    var litCount = 0;
+    ['open_tonight','deal','hold'].forEach(function(id){ if(ach.indexOf(id)>=0) litCount++; });
+    var triedN = 0, totalN = 0;
+    ['s03','s09','s14'].forEach(function(nd2){
+      Object.keys(OPT_LABELS[nd2]).forEach(function(k2){
+        totalN += 1;
+        if(tr[nd2] && tr[nd2][k2]) triedN += 1;
+      });
+    });
+    html += '<div class="ott-progress"><span>路线</span><div class="ott-dots">';
+    for(var r=0;r<8;r++){ html += '<span class="ott-dot'+(r<routes.length?' lit':'')+'"></span>'; }
+    html += '</div><span>'+routes.length+'/8</span><span style="margin-left:10px;">结局</span><div class="ott-stars">';
+    ['open_tonight','deal','hold'].forEach(function(id, i2){
+      html += '<span class="ott-star'+(ach.indexOf(id)>=0?' lit':'')+'">'+(i2===2?'✕':'★')+'</span>';
+    });
+    html += '</div><span>'+litCount+'/3</span><span style="margin-left:10px;">分支已试 '+triedN+'/'+totalN+'</span></div>';
+    html += '</div>';
+
+    el.innerHTML = html;
+
+    /* 连线 */
+    var svg = el.querySelector('.ott-svg');
+    var NS = 'http://www.w3.org/2000/svg';
+    function path(x1,y1,x2,y2,stroke,w,dash,underlay){
+      var mx=(x1+x2)/2;
+      var d='M '+x1+' '+y1+' C '+mx+' '+(y1+16)+', '+mx+' '+(y2-16)+', '+x2+' '+y2;
+      if(underlay){
+        var u=document.createElementNS(NS,'path');
+        u.setAttribute('d',d); u.setAttribute('fill','none');
+        u.setAttribute('stroke','rgba(201,161,90,.18)'); u.setAttribute('stroke-width',6);
+        u.setAttribute('stroke-linecap','round');
+        svg.appendChild(u);
+      }
+      var p=document.createElementNS(NS,'path');
+      p.setAttribute('d',d); p.setAttribute('fill','none');
+      p.setAttribute('stroke',stroke); p.setAttribute('stroke-width',w);
+      p.setAttribute('stroke-linecap','round');
+      if(dash) p.setAttribute('stroke-dasharray',dash);
+      svg.appendChild(p);
+    }
+    var NEU='#D8CFC0', GOLD='#C9933B', RED='#B4552D';
+    function entOf2(node){ return entOf(node); }
+    function chipState(node,k){ return stateOf(node,k); } /* on/tried/unvisited */
+    /* 边色：本局链红、历史金、未走灰虚 */
+    function ecol(node,k){
+      var st = k ? chipState(node,k) : null;
+      if(st === 'on') return {c:RED,w:2.6,under:true};
+      if(st === 'tried') return {c:GOLD,w:2,under:true};
+      if(st === 'unvisited') return {c:'#CBBFA8',w:1.3,d:'3 3'};
+      return {c:'#CBBFA8',w:1.3,d:'3 3'};
+    }
+    /* 决定层之间：本局已选过该决定 → 红；历史走过 → 金；否则灰虚 */
+    function spine(node){
+      var ent = entOf2(node);
+      if(ent && ent.picked) return {c:RED,w:2.6,under:true};
+      if(tr[node] && Object.keys(tr[node]).length) return {c:GOLD,w:2,under:true};
+      return {c:'#CBBFA8',w:1.3,d:'3 3'};
+    }
+    function pathS(x1,y1,x2,y2,st){
+      path(x1,y1,x2,y2,st.c,st.w,st.d,st.under);
+    }
+
+    pathS(T.start.x,T.start.y+26,T.d1.x,T.d1.y, {c:(H.length?RED:NEU),w:2,d:(H.length?null:'3 3'),under:!!H.length});
+    [['b1a','a','s03'],['b1b','b','s03']].forEach(function(bc){
+      var st1 = ecol(bc[2],bc[1]);
+      pathS(T.d1.x,T.d1.y+36,T[bc[0]].x,T[bc[0]].y, st1);
+      pathS(T[bc[0]].x,T[bc[0]].y+26,T.m1.x,T.m1.y, {c:st1.c,w:Math.max(1.2,st1.w-0.8),d:st1.d});
+    });
+    pathS(T.m1.x,T.m1.y,T.d2.x,T.d2.y, spine('s09'));
+    [['b2a','a'],['b2b','b'],['b2c','c']].forEach(function(bc){
+      pathS(T.d2.x,T.d2.y+36,T[bc[0]].x,T[bc[0]].y, ecol('s09',bc[1]));
+    });
+    [['b2a'],['b2b']].forEach(function(bc){
+      var stx = chipState('s09', bc[0]==='b2a'?'a':'b');
+      var st1 = stx==='on'?{c:RED,w:1.8}:(stx==='tried'?{c:GOLD,w:1.5}:{c:'#CBBFA8',w:1.1,d:'3 3'});
+      pathS(T[bc[0]].x,T[bc[0]].y+26,T.m2.x,T.m2.y, st1);
+    });
+    pathS(T.m2.x,T.m2.y,T.d3.x,T.d3.y, spine('s14'));
+    /* 上菜崩了：从汇合点向左下出虚线（独立泳道，不穿选项） */
+    pathS(T.m2.x,T.m2.y,T.fail.x,T.fail.y+26, {c:'#B8AB92',w:1.6,d:'4 3'});
+    [['b3a','a'],['b3b','b']].forEach(function(bc){
+      var st1 = ecol('s14',bc[1]);
+      pathS(T.d3.x,T.d3.y+36,T[bc[0]].x,T[bc[0]].y, st1);
+      pathS(T[bc[0]].x,T[bc[0]].y+26,T.m3.x,T.m3.y, {c:st1.c,w:Math.max(1.2,st1.w-0.8),d:st1.d});
+    });
+    /* 汇入结局 */
+    var stE2 = entOf2('s14') && entOf2('s14').picked ? {c:RED,w:2.6,under:true} : (endLit.e2 ? {c:GOLD,w:2,under:true} : {c:'#CBBFA8',w:1.3,d:'3 3'});
+    pathS(T.m3.x,T.m3.y,T.e2.x,T.e2.y, stE2);
+    var stE3 = (tr['s09'] && tr['s09']['c']) ? {c:GOLD,w:1.8} : {c:'#CBBFA8',w:1.3,d:'3 3'};
+    pathS(T.b2c.x,T.b2c.y+26,T.e3.x,T.e3.y, stE3);
+    pathS(T.fail.x,T.fail.y+26,T.e1.x,T.e1.y, endLit.e1 ? {c:GOLD,w:2.2,under:true} : {c:'#B8AB92',w:1.6,d:'4 3'});
+
+    el.querySelectorAll('.ott-chip').forEach(function(ch){
+      ch.onclick = function(){
+        var node=ch.dataset.node, k=ch.dataset.k;
+        if(opts.onTap) opts.onTap(node,k,entOf(node));
+      };
+    });
+    el.querySelectorAll('.ott-node.end').forEach(function(en){
+      en.onclick = function(){ if(opts.onNote) opts.onNote(en.dataset.end, endLit[en.dataset.end]); };
+    });
+  }
+
+  return { mount: mount };
+})();
 
 function renderMap(){
   var ov = document.getElementById('map');
@@ -922,136 +1153,23 @@ function renderMap(){
   var tr = {};
   try{ tr = JSON.parse(localStorage.getItem('ot_tree')||'{}'); }catch(e){}
 
-  var T = TREE;
-  var html = '<div class="tree" style="width:'+T.w+'px;height:'+T.h+'px">';
-  html += '<svg class="tsvg" viewBox="0 0 '+T.w+' '+T.h+'" width="'+T.w+'" height="'+T.h+'"></svg>';
-
-  /* 结局点亮状态 */
-  var endLit = {e1: ach.indexOf('hold')>=0, e2: ach.indexOf('open_tonight')>=0, e3: ach.indexOf('deal')>=0};
-  /* 分支状态 */
-  function chipCls(node, k){
-    var ent = null;
-    for(var i=0;i<H.length;i++){ if(H[i].node===node){ ent = H[i]; } }
-    var picked = ent && ent.picked===k;
-    var ever = !!(tr[node] && tr[node][k]);
-    return {cls: picked ? ' on' : (ever ? ' tried' : ' unvisited'), tag:
-      picked ? '<span style="font-size:9.5px;color:#6B8B52;">●本局</span>' :
-      (ever ? '<span style="font-size:9.5px;color:#C9A15A;">✓</span>' : '<span style="font-size:9.5px;color:#C8BEB0;">·</span>')};
-  }
-
-  /* 节点 */
-  function nodeHtml(pos, label, cls, extra){
-    return '<div class="'+cls+'" style="left:'+pos.x+'px;top:'+pos.y+'px;'+(extra||'')+'">'+label+'</div>';
-  }
-  html += '<div class="tnodex dec" style="left:'+T.start.x+'px;top:'+T.start.y+'px;background:var(--ink);color:#FFF8EE;">今晚开店</div>';
-  html += '<div class="tnodex dec" style="left:'+T.d1.x+'px;top:'+T.d1.y+'px;animation-delay:.05s">冷柜逼债</div>';
-  html += '<div class="tnodex dec" style="left:'+T.d2.x+'px;top:'+T.d2.y+'px;animation-delay:.1s">席位风波</div>';
-  html += '<div class="tnodex dec" style="left:'+T.d3.x+'px;top:'+T.d3.y+'px;animation-delay:.15s">欠薪难题</div>';
-  ['m1','m2','m3'].forEach(function(m){ html += '<div class="tmerge" style="left:'+T[m].x+'px;top:'+T[m].y+'px;"></div>'; });
-  html += '<div class="tnodex end" style="left:'+T.fail.x+'px;top:'+T.fail.y+'px;animation-delay:.2s;cursor:default;">上菜崩了</div>';
-
-  var chipDefs = [
-    ['b1a','s03','a',T.b1a],['b1b','s03','b',T.b1b],
-    ['b2a','s09','a',T.b2a],['b2b','s09','b',T.b2b],['b2c','s09','c',T.b2c],
-    ['b3a','s14','a',T.b3a],['b3b','s14','b',T.b3b]
-  ];
-  chipDefs.forEach(function(cd, i){
-    var node = cd[1], k = cd[2], pos = cd[3];
-    var st = chipCls(node, k);
-    var idx = ['a','b','c'].indexOf(k);
-    html += '<div class="tchip'+st.cls+'" data-node="'+node+'" data-k="'+k+
-      '" style="left:'+pos.x+'px;top:'+pos.y+'px;animation-delay:'+(0.06*i+0.1)+'s">'+
-      '<b style="width:15px;height:15px;border-radius:50%;background:var(--paper);border:1px solid #D8C9A8;font-size:9px;display:flex;align-items:center;justify-content:center;">'+
-      ('ABC'[idx])+'</b>'+DEC_META.filter(function(d){return d.node===node;})[0].opts[k]+st.tag+'</div>';
-  });
-
-  /* 结局三枚 */
-  [['e1',T.e1],['e2',T.e2],['e3',T.e3]].forEach(function(ep){
-    var lit = endLit[ep[0]];
-    html += '<div class="tnodex end'+(lit?' lit':'')+'" data-end="'+ep[0]+'" style="left:'+ep[1].x+'px;top:'+ep[1].y+'px;animation-delay:.3s;transform:translate(-50%,0)">'+
-      (lit ? '★ ' : '')+ep[1].label+'</div>';
-  });
-  html += '</div>';
-
-  var ts = treeStats();
-  var endCount = 0;
-  ['open_tonight','deal','hold'].forEach(function(id){ if(ach.indexOf(id)>=0){ endCount += 1; } });
   sheet.innerHTML = '<div class="sheet-head"><span class="sheet-title">剧情图鉴</span>'+
     '<button class="sheet-close" id="mapClose" type="button">✕</button></div>'+
-    '<div class="sheet-sub">路线 '+unlocked.length+'/8 · 结局 '+endCount+'/3 · 分支已试 '+ts.tried+'/'+ts.total+'</div>'+
-    '<div class="tree-wrap" id="treeWrap">'+html+'</div>'+
-    '<div class="tlegend">暖色名字 = 自己人　冷色名字 = 对头　·　金线 = 走过的路</div>';
-
-  /* SVG 连线 */
-  var svg = sheet.querySelector('.tsvg');
-  var NS = 'http://www.w3.org/2000/svg';
-  function cx(p){ return p.x; }
-  function cy(p){ return p.y + 16; }
-  function edge(x1,y1,x2,y2,stroke,w,dash){
-    var p = document.createElementNS(NS,'path');
-    var mx = (x1+x2)/2;
-    p.setAttribute('d','M '+x1+' '+y1+' C '+mx+' '+(y1+18)+', '+mx+' '+(y2-18)+', '+x2+' '+y2);
-    p.setAttribute('class','edge');
-    p.setAttribute('stroke',stroke); p.setAttribute('stroke-width',w);
-    if(dash) p.setAttribute('stroke-dasharray',dash);
-    svg.appendChild(p);
-  }
-  var NEU='#D8CFC0';
-  function stColor(node,k){
-    var st = chipCls(node,k);
-    if(st.cls.indexOf(' on')>=0) return {c:'#B4552D',w:2.5};
-    if(st.cls.indexOf(' tried')>=0) return {c:'#C9A15A',w:2};
-    return {c:'#CBBFA8',w:1.4,d:'3 3'};
-  }
-  /* 主干（端点贴节点边缘，不穿进卡片） */
-  edge(cx(T.start),T.start.y+27,cx(T.d1),T.d1.y,NEU,1.6);
-  edge(cx(T.d1),T.d1.y+35,cx(T.b1a),T.b1a.y,stColor('s03','a').c,stColor('s03','a').w,stColor('s03','a').d);
-  edge(cx(T.d1),T.d1.y+35,cx(T.b1b),T.b1b.y,stColor('s03','b').c,stColor('s03','b').w,stColor('s03','b').d);
-  edge(cx(T.b1a),T.b1a.y+25,cx(T.m1),T.m1.y,NEU,1.2);
-  edge(cx(T.b1b),T.b1b.y+25,cx(T.m1),T.m1.y,NEU,1.2);
-  edge(cx(T.m1),T.m1.y,cx(T.d2),T.d2.y,NEU,1.6);
-  ['a','b','c'].forEach(function(k){
-    var pos = k==='a'?T.b2a:(k==='b'?T.b2b:T.b2c);
-    var sc = stColor('s09',k);
-    edge(cx(T.d2),T.d2.y+35,cx(pos),pos.y,sc.c,sc.w,sc.d);
-  });
-  edge(cx(T.b2a),T.b2a.y+25,cx(T.m2),T.m2.y,NEU,1.2);
-  edge(cx(T.b2b),T.b2b.y+25,cx(T.m2),T.m2.y,NEU,1.2);
-  edge(cx(T.m2),T.m2.y,cx(T.d3),T.d3.y,NEU,1.6);
-  ['a','b'].forEach(function(k){
-    var pos = k==='a'?T.b3a:T.b3b;
-    var sc = stColor('s14',k);
-    edge(cx(T.d3),T.d3.y+35,cx(pos),pos.y,sc.c,sc.w,sc.d);
-  });
-  edge(cx(T.b3a),T.b3a.y+25,cx(T.m3),T.m3.y,NEU,1.2);
-  edge(cx(T.b3b),T.b3b.y+25,cx(T.m3),T.m3.y,NEU,1.2);
-  /* 汇入结局 */
-  edge(cx(T.m3),T.m3.y,cx(T.e2),T.e2.y,NEU,1.6);
-  edge(cx(T.b2c),T.b2c.y+25,cx(T.e3),T.e3.y,NEU,1.2,'4 4');
-  edge(cx(T.fail),T.fail.y+25,cx(T.e1),T.e1.y,NEU,1.2,'4 4');
-
-  /* 交互 */
-  sheet.querySelector('#mapClose').onclick = closeMap;
-  ov.onclick = function(e){ if(e.target === ov){ closeMap(); } };
-  sheet.querySelectorAll('.tchip').forEach(function(el){
-    el.onclick = function(){
-      var node = el.dataset.node;
-      var ent = null;
-      for(var i=0;i<(S.history||[]).length;i++){ if(S.history[i].node===node){ ent = S.history[i]; } }
+    '<div class="ott-legend-top"><span style="color:#B4552D;">━━ 本局</span>　<span style="color:#C9933B;">━━ 走过</span>　<span style="color:#B0A48C;">┄┄ 未走过</span>　·　点分支可回到该决定重选</div>'+
+    '<div class="tree-wrap" id="treeWrap"></div>';
+  OtTree.mount(sheet.querySelector('#treeWrap'), {
+    history: H, tree: tr, ach: ach, routes: unlocked,
+    onTap: function(node, k, ent){
       if(!ent){ mgToastMap('本局没走到这个决定'); return; }
       askJump(node, ent);
-    };
+    },
+    onNote: function(id, lit){
+      if(lit){ mgToastMap('★ 这个结局拿到过了'); }
+      else { mgToastMap('还没解锁这个结局'); }
+    }
   });
-  sheet.querySelectorAll('.tnodex.end').forEach(function(el){
-    el.onclick = function(){
-      var v = el.dataset.end;
-      if(v && endLit[v]){ mgToastMap('★ '+el.textContent.replace('★ ','')+' ——之前拿到过'); }
-      else if(v){ mgToastMap('还没解锁这个结局'); }
-    };
-  });
-  /* 视口滚到顶部，便于从树根看起 */
-  var tw = sheet.querySelector('#treeWrap');
-  tw.scrollTop = 0;
+  sheet.querySelector('#mapClose').onclick = closeMap;
+  ov.onclick = function(e){ if(e.target === ov){ closeMap(); } };
   syncHud();
 }
 
@@ -1061,6 +1179,12 @@ function closeMap(){
   sheet.classList.remove('open');
   setTimeout(function(){ ov.style.display='none'; }, 340);
 }
+
+var DEC_META = [
+  {node:'s03', title:'决定一 · 冷柜'},
+  {node:'s09', title:'决定二 · 菜单'},
+  {node:'s14', title:'决定三 · 欠薪'}
+];
 
 function showDealConfirm(onYes){
   var cf = document.getElementById('confirm');
@@ -1526,7 +1650,7 @@ function syncHud(){
   document.getElementById('hStaff').textContent = S.helpers;
   var n = (S.history || []).length;
   var waiting = NODES[S.node] && NODES[S.node].choice ? 1 : 0;
-  document.getElementById('hMap').textContent = n + '/3' + (waiting ? ' ·待选' : '');
+  document.getElementById('hMap').textContent = '决策 ' + n + '/3' + (waiting ? '·待选' : '');
 }
 
 function lineHtml(l, i){

@@ -236,7 +236,7 @@ async function playToSettle(p, route) {
     const hasPanel = await p.evaluate(() => getComputedStyle(document.getElementById('map')).display === 'block' && document.getElementById('mapSheet').classList.contains('open'));
     assert(hasPanel, '剧情线面板未弹出');
     await p.evaluate(() => {
-      const opts = [...document.querySelectorAll('#map .tchip')];
+      const opts = [...document.querySelectorAll('#map .ott-chip')];
       const b = opts.find(o => o.dataset.node === 's03' && o.dataset.k === 'b');
       b.click();
     });

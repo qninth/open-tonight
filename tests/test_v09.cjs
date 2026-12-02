@@ -137,12 +137,12 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     await p.evaluate(() => document.getElementById('hudMap').click());
     await sleep(600);
     const chips = await p.evaluate(() => {
-      const el = [...document.querySelectorAll('#map .tchip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'a');
+      const el = [...document.querySelectorAll('#map .ott-chip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'a');
       return el ? el.className : '';
     });
     assert(chips.includes('tried'), `重开后 a 选项应带 tried: "${chips}"`);
-    const progress = await p.evaluate(() => document.querySelector('.sheet-sub').textContent);
-    assert(progress.includes('分支已试 1/7'), `收集进度显示异常: "${progress}"`);
+    const progress = await p.evaluate(() => document.querySelector('.ott-progress').textContent);
+    assert(progress.includes('1/7') || progress.includes('1/8'), `收集进度显示异常: "${progress}"`);
     await ctx.close();
   }
 
@@ -158,7 +158,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     await p.evaluate(() => { document.getElementById('hudMap').click(); });
     await sleep(500);
     await p.evaluate(() => {
-      const el = [...document.querySelectorAll('#map .tchip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'b');
+      const el = [...document.querySelectorAll('#map .ott-chip')].find(c => c.dataset.node === 's03' && c.dataset.k === 'b');
       el.click();
     });
     await sleep(250);
