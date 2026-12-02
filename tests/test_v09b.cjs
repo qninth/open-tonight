@@ -166,7 +166,8 @@ function inView(sel) {
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);
-    await advance(p, 2); // 死局
+    await advance(p, 2); // 死局 d1a
+    await advance(p); await advance(p); await advance(p); // d1a->d1b->d1c->dead1
     await sleep(500);
     const deadLog = await p.evaluate(() => {
       const lg = window.otDebug().log || [];

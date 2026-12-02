@@ -162,7 +162,8 @@ async function playToSettle(p, route) {
     await advance(p);      // s04x 动机桥
     await waitGame(p);
     const dish = await p.$('.dish:not(.done)');
-    const tgt = await p.$('.mt[data-t="2"]');
+    const dt = await dish.evaluate(el => el.dataset.t);
+    const tgt = await p.$('.mt[data-t="' + dt + '"]');
     const db = await dish.boundingBox();
     const tb = await tgt.boundingBox();
     await p.mouse.move(db.x + db.width / 2, db.y + db.height / 2);
@@ -188,7 +189,10 @@ async function playToSettle(p, route) {
     await advance(p);      // s04x
     await waitGame(p); await finishGame(p, true);
     for (let i = 0; i < 4; i++) await advance(p); // s05-s08
-    await advance(p, 2);   // s09 c 转席 -> 死局
+    await advance(p, 2);   // s09 c 转席 -> d1a
+    await advance(p);      // d1a
+    await advance(p);      // d1b
+    await advance(p);      // d1c
     await sleep(400);
     const dead = await p.evaluate(() => ({
       txt: document.querySelector('.death') ? document.querySelector('.death').textContent : '',

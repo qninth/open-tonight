@@ -48,26 +48,27 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     await advance(p, 0); await advance(p); await advance(p); // C1A fb s04x
     await waitGame(p);
     await p.evaluate(() => window.otFinishGame(false));
-    await sleep(700);
-    const hasFail = await p.evaluate(() => !!document.querySelector('.failcard'));
-    assert(hasFail, '失败卡未弹出');
-    await p.click('#fgBack');
-    await sleep(400);
+    await sleep(900);
+    /* v0.10: 失败落入正式结局弧 f1a→f1d */
+    const st0 = await p.evaluate(() => window.otDebug());
+    assert(st0.node === 'f1a', `失败后节点 ${st0.node} ≠ f1a`);
+    await p.evaluate(() => window.otGo('f1d'));
+    await sleep(500);
     const st = await p.evaluate(() => window.otDebug());
-    assert(st.node === 's03', `失败回退节点 ${st.node} ≠ s03`);
-    /* 再来一次 → 重开同一小游戏 → 成功 */
-    await advance(p, 0); await advance(p); await advance(p);
-    await waitGame(p);
-    await p.evaluate(() => window.otFinishGame(false));
-    await sleep(700);
-    await p.click('#fgRetry');
-    await sleep(400);
-    const again = await p.evaluate(() => !!window.__mg);
-    assert(again, '再来一次未重开小游戏');
-    await p.evaluate(() => window.otFinishGame(true));
-    await sleep(400);
+    assert(st.node === 'f1d', `失败结局卡 ${st.node} ≠ f1d`);
+    /* v0.10: 失败卡双出口 —— 回到上一个决定（=最近决定 s03），随后重选可正常打到 s05 */
+    const btns2 = await p.$$('#acts .btn');
+    let back2 = null;
+    for (const bb of btns2) { const t = await bb.evaluate(el => el.textContent); if (t.includes('回到上一个决定')) { back2 = bb; break; } }
+    await back2.click();
+    await sleep(500);
     const st2 = await p.evaluate(() => window.otDebug());
-    assert(st2.node === 's05', `重试通过后 ${st2.node} ≠ s05`);
+    assert(st2.node === 's03', `失败卡回退 ${st2.node} ≠ s03`);
+    await advance(p, 0); await advance(p); await advance(p);
+    await waitGame(p); await p.evaluate(() => window.otFinishGame(true));
+    await sleep(400);
+    const st3 = await p.evaluate(() => window.otDebug());
+    assert(st3.node === 's05', `重选后 ${st3.node} ≠ s05`);
     await ctx.close();
   }
 
@@ -100,7 +101,8 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);
-    await advance(p, 2); // 死局
+    await advance(p, 2); // 死局 d1a
+    await advance(p); await advance(p); await advance(p); // -> dead1
     await sleep(500);
     const btns = await p.$$('#acts .btn');
     let restartBtn = null;
