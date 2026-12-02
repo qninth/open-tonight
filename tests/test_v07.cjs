@@ -102,7 +102,9 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);
     await advance(p, 2); // 死局 d1a
-    await advance(p); await advance(p); await advance(p); // -> dead1
+    await sleep(300);
+    await p.click('#dcYes');
+await advance(p); await advance(p); await advance(p); // -> dead1
     await sleep(500);
     const btns = await p.$$('#acts .btn');
     let restartBtn = null;
@@ -148,6 +150,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     for (let i = 0; i < 4; i++) await advance(p); // s10-s13
     await advance(p, 0); await advance(p); // C3 A + fb
     for (let i = 0; i < 5; i++) await advance(p); // s15-s18 + s18b
+    await advance(p, 1); // s18c 不接加单
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 17; i++) await advance(p);
     await sleep(600);

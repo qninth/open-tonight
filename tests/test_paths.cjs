@@ -79,6 +79,7 @@ async function playToSettle(p, route) {
   await advance(p, route[2] === 'A' ? 0 : 1);                 // s14 C3
   await advance(p);                                            // fb
   for (let i = 0; i < 5; i++) await advance(p);               // s15-s18 + s18b
+  await advance(p, 1); // s18c 不接加单
   await waitGame(p); await finishGame(p, true);                // g2 热菜
   for (let i = 0; i < 17; i++) await advance(p);              // s19..s35 -> settle
   await sleep(700);
@@ -189,7 +190,10 @@ async function playToSettle(p, route) {
     await advance(p);      // s04x
     await waitGame(p); await finishGame(p, true);
     for (let i = 0; i < 4; i++) await advance(p); // s05-s08
-    await advance(p, 2);   // s09 c 转席 -> d1a
+    await advance(p, 2);   // s09 c 转席 -> 确认卡
+    await sleep(300);
+    await p.click('#dcYes');
+    await sleep(400);
     await advance(p);      // d1a
     await advance(p);      // d1b
     await advance(p);      // d1c

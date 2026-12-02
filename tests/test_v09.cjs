@@ -51,6 +51,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     for (let i = 0; i < 4; i++) await advance(p);
     await advance(p, 0); await advance(p); // C3A 结薪 fb
     for (let i = 0; i < 5; i++) await advance(p); // s15-s18 + s18b
+    await advance(p, 1); // s18c 不接加单
     await waitGame(p);
     const g = await p.evaluate(() => ({ n: window.__mg.def.dishes.length, title: window.__mg.def.title }));
     assert(g.n === 4, `结薪路 g2 盘数 ${g.n} ≠ 4`);
@@ -69,6 +70,7 @@ async function waitGame(p) { await p.waitForFunction(() => !!window.__mg, { time
     for (let i = 0; i < 4; i++) await advance(p);
     await advance(p, 1); await advance(p); // C3B 退款 fb
     for (let i = 0; i < 5; i++) await advance(p);
+    await advance(p, 1); // s18c 不接加单
     await waitGame(p);
     const g = await p.evaluate(() => ({ n: window.__mg.def.dishes.length, title: window.__mg.def.title }));
     assert(g.n === 6, `退款路 g2 盘数 ${g.n} ≠ 6`);

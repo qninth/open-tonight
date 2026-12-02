@@ -54,7 +54,7 @@ const srv = http.createServer((req, res) => {
   await p.evaluate(() => window.otGo('s01'));
   await sleep(400);
   const firstScreen = await p.evaluate(() => document.querySelector('#stage .copy').textContent);
-  const expect = ['债主把手推车抵在冷柜底下。', '"八百，柜子给你留到明天。要不我现在拉走。"', '伙计掀开门帘，压低声音："老板，寿宴主家到了。十二桌，一个都没退。"', '你点开余额。3,000 元。'];
+  const expect = ['开席前，老太太把一张三十年前的收条拍在柜台上。', '"十二桌，我付过了。你师傅收的钱。"', '落款是师傅的名字。这钱，早随他埋进了土里。', '后厨等钱买菜。你点开余额——3,000 元。'];
   let firstOk = true;
   for (const e of expect) { if (!firstScreen.includes(e)) { firstOk = false; } }
 

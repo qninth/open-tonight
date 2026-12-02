@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- open-tonight v0.10.0 build: template (images inlined by build_html.py) -->
+<!-- open-tonight v0.11.0 build: template (images inlined by build_html.py) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -130,8 +130,12 @@ body{
 .mt.served .mt-pfill{width:100%;background:#6B8B52;}
 .mt.compl{border-color:#B4552D;}
 .mt.compl .mt-pfill{background:#B4552D;}
+.mt.urge{border-color:#C9A15A;}
+.mt.urge .mt-d{color:#C9A15E;font-weight:700;}
 
 /* minigame 原有 */
+.dish.extra{border-color:#C9A15A;background:#FBF3E4;}
+.dish.extra .dc i{color:#9C6B1E;}
 .mg{padding-top:4px;}
 .mg-head{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;}
 .mg-head .mg-title{letter-spacing:2px;}
@@ -253,9 +257,9 @@ body{
 .tach span.on{border-color:#B4552D;color:#B4552D;font-weight:700;}
 
 /* log 剧情回顾 */
-#logBtn{position:fixed;top:calc(64px + env(safe-area-inset-top));right:12px;z-index:5;
-  font-size:11px;color:var(--muted);background:rgba(250,247,240,.88);border:1px solid var(--line);
-  border-radius:999px;padding:3px 12px;font-family:inherit;}
+#logBtn{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:5;
+  font-size:11px;color:var(--muted);background:rgba(250,247,240,.92);border:1px solid var(--line);
+  border-radius:999px;padding:4px 12px;font-family:inherit;box-shadow:0 1px 3px rgba(42,38,32,.08);}
 #logov{position:fixed;inset:0;background:rgba(42,38,32,.45);z-index:31;display:none;}
 #logov .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;background:var(--bg);
   border-radius:22px 22px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
@@ -275,6 +279,8 @@ body{
 .lognote .nt{font-size:10px;letter-spacing:1px;color:#B49B6C;display:block;margin-bottom:2px;}
 
 /* 分支树 tried 态 */
+.tchip.unvisited{opacity:.45;border-style:dashed;}
+.tchip.unvisited b{opacity:.4;}
 .tchip.tried{border-color:#C9A15A;}
 .tchip.tried b{background:#C9A15A;color:#fff;border-color:#C9A15A;}
 
@@ -452,6 +458,7 @@ var MG_DEFS = {
       dishes:[['红烧鱼',1,'D4'],['梅菜扣肉',6,'D6'],['八宝饭',10,'D8'],['酸辣汤',12,'D9']],
       pat:{base:15, key:16, riskT:11, risk:[]}}
 };
+var EXTRA_DISHES = [['小炒肉加菜',3,'D5'],['干锅花菜加菜',5,'D7'],['糖醋排骨加菜',11,'D4']];
 function mgDefFor(key){
   var def = MG_DEFS[key];
   if(key === 'g2' && S.flags.backpay) def = MG_DEFS.g2a;
@@ -460,6 +467,12 @@ function mgDefFor(key){
   else if(key === 'g2' && S.flags.menuFull){ def.risk = [8,10]; }
   else if(key === 'g1'){ def.risk = []; }
   else if(key === 'g2'){ def.risk = []; }
+  if(key === 'g2' && S.flags.extraOrder){
+    var nd = JSON.parse(JSON.stringify(def));
+    nd.title = nd.title + ' · 带着加单';
+    nd.dishes = nd.dishes.concat(EXTRA_DISHES.map(function(d){ return d.concat(['X']); }));
+    return nd;
+  }
   return def;
 }
 function patienceTicksFor(def, t){
@@ -518,6 +531,7 @@ function renderGame(nd){
   var half = Math.ceil(def.dishes.length / 2);
   def.dishes.forEach(function(d, idx){
     var card = document.createElement('div'); card.className='dish'; card.dataset.t=String(d[1]); card.dataset.k=d[2];
+    if(d[3] === 'X'){ card.classList.add('extra'); }
     card.dataset.batch = idx < half ? '1' : '2';
     if(idx >= half){ card.style.display = 'none'; }
     card.innerHTML = '<img src="'+DISH[d[2]]+'" alt=""><span class="dc"><b>'+d[0]+'</b><i>'+d[1]+' 号桌</i></span>';
@@ -547,6 +561,11 @@ function renderGame(nd){
         var p = Math.max(0, g.pats[t] / g.patMax[t]);
         bar.style.width = (p*100)+'%';
         bar.style.background = p < 0.35 ? '#B4552D' : (t == def.key ? '#C9A15A' : '#8FA06A');
+      }
+      if(cell && g.pats[t] > 0 && g.pats[t] < g.patMax[t] * 0.35 && !cell.classList.contains('urge')){
+        cell.classList.add('urge');
+        var dEl = cell.querySelector('.mt-d');
+        if(dEl && !cell.classList.contains('served')){ dEl.textContent = '催菜'; }
       }
       if(g.pats[t] <= 0){
         if(t == def.key){
@@ -632,6 +651,9 @@ function serve(card, td, g){
     card.classList.remove('sel');
     card.classList.add('done');
     var name = card.querySelector('b').textContent;
+    if(card.classList.contains('extra')){
+      gain(120, td.dataset.t+' 号桌加菜签收', '客人当场现结 120 元。');
+    }
     card.querySelector('i').textContent = '✓ 已上';
     td.classList.add('served','pop');
     var im = td.querySelector('.mt-img');
@@ -740,7 +762,11 @@ function treeStats(){
     });
   });
   var ends = t.endings || {};
-  return {tried:tried, total:total, ends:(ends.normal?1:0)+(ends.deal?1:0)};
+  var ach = [];
+  try{ ach = JSON.parse(localStorage.getItem('ot_ach')||'[]'); }catch(e){}
+  var endCount = 0;
+  ['open_tonight','deal','hold'].forEach(function(id){ if(ach.indexOf(id)>=0){ endCount += 1; } });
+  return {tried:tried, total:total, ends:endCount};
 }
 
 /* ---------- 成就系统 ---------- */
@@ -867,20 +893,17 @@ function renderMap(){
     var visited = ent || isCur || (tr[dec.node] && Object.keys(tr[dec.node]).length > 0);
     var cls = ent ? (isCur ? 'cur' : 'pass') : 'lock';
     nodes.push({y:y, img:AVATARS[dec.who] ? AVATARS[dec.who].img : IMG[dec.img], cls:cls,
-      stamp:'决定'+('一二三'[di]), title:visited ? dec.title : '？？？',
+      stamp:'决定'+('一二三'[di]), title:dec.title,
       who:dec.who, d:delay(), isDec:true, di:di,
-      lockNote: (!ent && !isCur) ? (visited ? '本局未到' : '继续剧情后解锁') : (isCur ? '等待选择' : '')});
+      lockNote: (!ent && !isCur) ? (visited ? '本局未到' : '尚未解锁') : (isCur ? '等待选择' : '')});
     y += 60;
-    if(visited){
-      ['a','b','c'].forEach(function(k){
-        if(!dec.opts[k]) return;
-        var picked = ent && ent.picked===k;
-        chips.push({node:dec.node, k:k, label:dec.opts[k], y:y, picked:picked, d:delay()});
-        y += 34;
-      });
-    } else {
-      y += 6;
-    }
+    ['a','b','c'].forEach(function(k){
+      if(!dec.opts[k]) return;
+      var picked = ent && ent.picked===k;
+      var ever = visited;
+      chips.push({node:dec.node, k:k, label:dec.opts[k], y:y, picked:picked, d:delay(), ever:ever});
+      y += 34;
+    });
     segs.push({y1:y-2, y2:y+6, status:(ent||isCur)?'pass':(visited?'visited':'lock')});
     y += 12;
   });
@@ -904,8 +927,10 @@ function renderMap(){
   chips.forEach(function(c){
     var wasTried = tr[c.node] && tr[c.node][c.k];
     var cls = c.picked ? ' on' : (wasTried ? ' tried' : '');
+    if(!c.ever){ cls += ' unvisited'; }
     var tag = c.picked ? '<span style="margin-left:auto;font-size:10px;color:#6B8B52;">● 本局</span>'
-      : (wasTried ? '<span style="margin-left:auto;font-size:10px;color:#C9A15A;">✓ 试过</span>' : '');
+      : (wasTried ? '<span style="margin-left:auto;font-size:10px;color:#C9A15A;">✓ 试过</span>'
+      : (c.ever ? '' : '<span style="margin-left:auto;font-size:10px;color:#C8BEB0;">未走过</span>'));
     html += '<div class="tchip'+cls+'" data-node="'+c.node+'" data-k="'+c.k+
       '" style="top:'+c.y+'px;animation-delay:'+c.d+'"><b>'+(c.k==='a'?'A':c.k==='b'?'B':'C')+'</b>'+c.label+tag+'</div>';
   });
@@ -914,11 +939,12 @@ function renderMap(){
     '<div class="tach">'+
     '<span class="'+(ach.indexOf('open_tonight')>=0?'on':'')+'">● 今晚不关门'+(ach.indexOf('open_tonight')>=0?'':'（未解锁）')+'</span>'+
     '<span class="'+(ach.indexOf('deal')>=0?'on':'')+'">● 合作愉快'+(ach.indexOf('deal')>=0?'':'（未解锁）')+'</span>'+
+    '<span class="'+(ach.indexOf('hold')>=0?'on':'')+'">● 这一晚没撑住'+(ach.indexOf('hold')>=0?'':'（未解锁）')+'</span>'+
     '</div></div>';
   var ts = treeStats();
   sheet.innerHTML = '<div class="sheet-head"><span class="sheet-title">今晚的选择</span>'+
     '<button class="sheet-close" id="mapClose" type="button">✕</button></div>'+
-    '<div class="sheet-sub">剧情线 · 分支树 · 分支 '+ts.tried+'/'+ts.total+' · 结局 '+ts.ends+'/2</div>'+
+    '<div class="sheet-sub">剧情图鉴 · 分支 '+ts.tried+'/'+ts.total+' · 结局 '+ts.ends+'/3</div>'+
     '<div class="tree-wrap" id="treeWrap">'+html+'</div>';
 
   // SVG 连线
@@ -1002,6 +1028,19 @@ function closeMap(){
   setTimeout(function(){ ov.style.display='none'; }, 360);
 }
 
+function showDealConfirm(onYes){
+  var cf = document.getElementById('confirm');
+  cf.style.display='flex';
+  cf.innerHTML = '<div class="card">'+
+    '<div class="ct">整宴转手？</div>'+
+    '<div class="cd">十二桌归对门承办，你收九百六。<br>今晚，到此为止。</div>'+
+    '<button class="btn ghost" id="dcNo" type="button">把单拿回</button>'+
+    '<button class="btn primary" id="dcYes" type="button">签字交席</button>'+
+  '</div>';
+  document.getElementById('dcNo').onclick = function(){ cf.style.display='none'; };
+  document.getElementById('dcYes').onclick = function(){ cf.style.display='none'; onYes(); };
+}
+
 function mgToastMap(text){
   var t = document.createElement('div');
   t.className = 'mg-msg show';
@@ -1045,10 +1084,10 @@ var NODES = {
 
   /* 第一拍：车轮压住围裙 */
   s01:{img:1, lines:[
-    {t:'债主把手推车抵在冷柜底下。'},
-    {t:'"八百，柜子给你留到明天。要不我现在拉走。"'},
-    {t:'伙计掀开门帘，压低声音："老板，寿宴主家到了。十二桌，一个都没退。"'},
-    {t:'你点开余额。3,000 元。'}
+    {t:'开席前，老太太把一张三十年前的收条拍在柜台上。'},
+    {sp:'老太太', t:'"十二桌，我付过了。你师傅收的钱。"'},
+    {t:'落款是师傅的名字。这钱，早随他埋进了土里。'},
+    {t:'后厨等钱买菜。你点开余额——3,000 元。'}
   ], btn:'继续'},
 
   s02:{img:1, lines:[
@@ -1126,7 +1165,7 @@ var NODES = {
        apply:function(){ pay(700,'急送补货','老太太「鱼还有就行，我这桌等着。」'); S.flags.menuFull=1; }},
     b:{label:'换三道招牌菜。', sub:'现金 −400 · 早开工 席面宽', fb:'s09b',
        apply:function(){ pay(400,'三道招牌','老太太「这锅，咱这桌先留一盘。」'); S.flags.menuSign=1; }},
-    c:{label:'把十二桌转给福满楼，收九百六。', sub:'刘顺笑着递过转席单 · 现在 +960 元', fb:'d1a',
+    c:{label:'整宴转手，收九百六。', sub:'会结束今晚 · 需再确认', fb:'d1a', confirm:1,
        apply:function(){ S.flags.soldOut=1; }}
   }},
 
@@ -1244,7 +1283,18 @@ var NODES = {
   g2:{game:'g2', next:'s19'},
 
   /* 动机桥：热菜冲刺（ORDER 里排在 s18 之后、g2 之前） */
-  s18b:{img:2, next:'g2', linesFn:function(){
+  s18c:{img:2, next:'g2', lines:[
+    {t:'出菜口前，两桌客人探过头来。'},
+    {sp:'客人', t:'"寿宴加菜还接吗？三道热菜，现结。"'},
+    {t:'一盘一百二，三盘三百六。接了，这锅热菜就得挤着出。'}
+  ], choice:{
+    a:{label:'接单，现结三百六。', sub:'加 3 盘 · 每盘到账 120 · 出锅更挤', fb:'g2', extra:1,
+       apply:function(){}},
+    b:{label:'不接，先保十二桌。', sub:'不加菜 · 出锅从容', fb:'g2',
+       apply:function(){}}
+  }},
+
+  s18b:{img:2, next:'s18c', linesFn:function(){
     var echo = '';
     if((S.complaints||[]).length){
       echo = '方才投诉过的那几桌，脸色还没缓过来。';
@@ -1540,10 +1590,23 @@ function render(){
         b.style.transition='opacity .4s'; b.style.opacity=1;
         b.onclick = function(){
           var ch = NODES[S.node].choice[b._k];
+          if(ch.confirm){
+            showDealConfirm(function(){
+              ch.apply();
+              S.route = (S.route || '') + 'C';
+              markPicked('c');
+              markTree(S.node, 'c');
+              save();
+              go(ch.fb);
+            });
+            return;
+          }
+          if(ch.extra){ S.flags.extraOrder = 1; }
           ch.apply();
-          S.route = (S.route || '') + (b._k==='a'?'A':b._k==='b'?'B':'C');
+          var letter = (b._k==='a'?'A':b._k==='b'?'B':'C');
+          if(S.node !== 's18c'){ S.route = (S.route || '') + letter; }
           markPicked(b._k);
-          markTree(S.node, b._k);
+          if(S.node !== 's18c'){ markTree(S.node, b._k); }
           save();
           go(ch.fb);
         };

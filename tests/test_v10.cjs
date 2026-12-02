@@ -160,6 +160,7 @@ async function toG1(p) {
     for (let i = 0; i < 4; i++) await advance(p);
     await advance(p, 0); await advance(p);
     for (let i = 0; i < 5; i++) await advance(p);
+    await advance(p, 1); // s18c 不接加单
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(400);
     for (let i = 0; i < 17; i++) await advance(p);
     await sleep(700);
@@ -190,6 +191,7 @@ async function toG1(p) {
     for (let i = 0; i < 4; i++) await advance(p);
     await advance(p, 0); await advance(p);
     for (let i = 0; i < 5; i++) await advance(p);
+    await advance(p, 1); // s18c 不接加单
     await waitGame(p);
     const m = await p.evaluate(() => {
       const g = window.__mg;
@@ -216,6 +218,7 @@ async function toG1(p) {
     for (let i = 0; i < 4; i++) await advance(p);
     await advance(p, 0); await advance(p); // C3A
     for (let i = 0; i < 5; i++) await advance(p);
+    await advance(p, 1); // s18c 不接加单
     await waitGame(p);
     const pb = await p.evaluate(() => window.__mg.patMax);
     /* 结薪路 g2=g2a（四盘：1/6/10/12），换菜+结薪：base15 → 150 */
@@ -257,7 +260,10 @@ async function toG1(p) {
     await advance(p, 0); await advance(p); await advance(p);
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);
-    await advance(p, 2);
+    await advance(p, 2); // c -> 确认卡
+    await sleep(300);
+    await p.click('#dcYes');
+    await sleep(400);
     await advance(p); await advance(p); await advance(p); // -> dead1
     await sleep(400);
     const info = await p.evaluate(() => {
@@ -298,6 +304,7 @@ async function toG1(p) {
     for (let i = 0; i < 4; i++) await nadv();
     await nadv(0); await nadv();
     for (let i = 0; i < 5; i++) await nadv();
+    await nadv(1); // s18c 不接加单
     await p.waitForFunction(() => !!window.__mg, { timeout: 8000 });
     await sleep(1500);
     await p.evaluate(() => window.otFinishGame(true)); await sleep(500);

@@ -66,6 +66,7 @@ function inView(sel) {
     for (let i = 0; i < 4; i++) await advance(p);
     await advance(p, 0); await advance(p);
     for (let i = 0; i < 5; i++) await advance(p);
+    await advance(p, 1); // s18c 不接加单
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 17; i++) await advance(p);
     await sleep(600);
@@ -167,7 +168,9 @@ function inView(sel) {
     await waitGame(p); await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
     for (let i = 0; i < 4; i++) await advance(p);
     await advance(p, 2); // 死局 d1a
-    await advance(p); await advance(p); await advance(p); // d1a->d1b->d1c->dead1
+    await sleep(300);
+    await p.click('#dcYes');
+await advance(p); await advance(p); await advance(p); // d1a->d1b->d1c->dead1
     await sleep(500);
     const deadLog = await p.evaluate(() => {
       const lg = window.otDebug().log || [];
