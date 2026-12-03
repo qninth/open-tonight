@@ -15,22 +15,30 @@ const assert = (c, m) => { if (!c) fails.push(m); };
 (async () => {
   const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] });
   const p = await b.newPage();
-  p.on('pageerror', e => fails.push(String(e)));
+  p.on('pageerror', e => { fails.push(String(e)); console.log('PAGEERR', String(e).slice(0,200)); });
   await p.setViewport({ width: 390, height: 844 });
   await p.goto('http://127.0.0.1:8953/?fast=1', { waitUntil: 'load' });
   await p.waitForSelector('#cvStart'); await sleep(250);
-  await p.click('#cvStart'); await sleep(250);
+  await p.click('#cvStart'); await sleep(700);
   const adv = async (i) => {
     await p.waitForFunction(() => {
       const bs = document.querySelectorAll('#acts .btn');
       return bs.length > 0 && [...bs].some(x => x.onclick);
     }, { timeout: 9000 });
-    await sleep(90);
+    await sleep(200);
     await p.evaluate(k => { const bs = [...document.querySelectorAll('#acts .btn')]; (k === -1 ? bs[bs.length - 1] : bs[k]).click(); }, i === undefined ? -1 : i);
     await sleep(110);
   };
-  for (let i = 0; i < 6; i++) await adv();       // -> s03
-  await adv(0);                                  // 选 A
+  for (let i = 0; i < 6; i++) { console.log('v13 step', i, await p.evaluate(() => S.node)); await adv(); }
+  try { await adv(0); } catch(e) {
+    console.log('HANG STATE:', JSON.stringify(await p.evaluate(() => ({
+      node: S.node, btn: document.querySelectorAll('#acts .btn').length,
+      oc: [...document.querySelectorAll('#acts .btn')].map(x=>typeof x.onclick),
+      stageHTML: document.getElementById('stage').innerHTML.slice(0,60),
+      ghost: document.querySelectorAll('.stghost').length
+    }))));
+    throw e;
+  }
   await adv(); await adv();                      // -> s04x
   await p.waitForFunction(() => !!window.__mg, { timeout: 8000 });
   await p.evaluate(() => window.otFinishGame(true)); await sleep(300);
@@ -53,7 +61,9 @@ const assert = (c, m) => { if (!c) fails.push(m); };
     await p.click('#jYes');
     await sleep(500);
     await adv(); // 选 B
-    await adv(); await adv(); await adv();
+    await adv(); await adv();
+    await p.waitForFunction(() => !!window.__mg, { timeout: 8000 });
+    await p.evaluate(() => window.otFinishGame(true)); await sleep(400);
     const txt = await readMap();
     assert(/决策 [0-3]\/3/.test(txt), '回溯' + (r + 1) + '次后计数越界: ' + txt);
   }

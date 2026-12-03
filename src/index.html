@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- open-tonight v0.19.0 build: template (images inlined by build_html.py) -->
+<!-- open-tonight v0.20.0 build: template (images inlined by build_html.py) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -200,6 +200,31 @@ body.mgmode #delta{top:auto;bottom:12px;}
 #cover #cvClear{width:350px;max-width:92vw;height:48px;margin:2px auto 0;background:none;border:none;
   color:#B49B6C;font-size:13px;letter-spacing:2px;font-family:inherit;border-radius:8px;transition:transform .1s;}
 #cover #cvClear:active{transform:translateY(1px);}
+#cover{position:fixed;inset:0;background:#141009;display:flex;flex-direction:column;z-index:50;overflow:hidden;}
+#cover .nightbg{position:absolute;inset:0;}
+#cover .nightbg img{width:100%;height:100%;object-fit:cover;display:block;}
+#cover .cv-scrim-top{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 94% 43% at 5% 16%, rgba(29,20,16,.54) 0%, rgba(29,20,16,.36) 48%, rgba(29,20,16,.12) 76%, rgba(29,20,16,0) 100%);}
+#cover .cv-scrim-bottom{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to bottom, rgba(29,20,16,0) 64%, rgba(29,20,16,.24) 77%, rgba(29,20,16,.55) 90%, rgba(29,20,16,.78) 100%);}
+#cover .cv-glow{position:absolute;top:0;bottom:0;left:60%;width:44px;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:linear-gradient(90deg,transparent,rgba(255,214,140,.4),rgba(255,241,205,.65),rgba(255,214,140,.4),transparent);filter:blur(4px);}
+#cover .cv-glow.on{opacity:1;}
+#cover .cv-title{position:absolute;left:32px;top:96px;z-index:3;}
+#cover .cv-title h1{margin:0;font-family:'Kaiti SC','STKaiti','KaiTi',serif;font-weight:800;
+  color:#F5E9D2;font-size:44px;line-height:1.22;letter-spacing:2px;text-shadow:0 2px 14px rgba(20,12,6,.6);}
+#cover .cv-sub{margin-top:14px;font-size:14px;letter-spacing:5px;color:#E6CFA0;text-shadow:0 1px 8px rgba(20,12,6,.65);}
+#cover .cv-acts{position:absolute;left:0;right:0;bottom:max(24px, calc(env(safe-area-inset-bottom, 0px) + 6px));z-index:3;
+  display:flex;flex-direction:column;align-items:center;padding:0 32px;}
+#cover .cvbtn{width:100%;height:52px;font-size:17px;border-radius:6px;letter-spacing:4px;}
+#cover .cvbtn.primary{background:#872E25;border:1.5px solid #5E1F18;color:#FFF3E4;box-shadow:0 4px 0 rgba(60,18,12,.45);}
+#cover .cvbtn.ghost{background:rgba(245,233,210,.14);border:1.5px solid rgba(245,233,210,.4);color:#F5E9D2;}
+#cover #cvMap{margin-top:10px;height:44px;background:none;border:none;color:rgba(245,233,210,.85);
+  font-size:14px;letter-spacing:3px;font-family:inherit;}
+#cover .cv-foot{margin-top:6px;width:100%;display:flex;justify-content:space-between;align-items:center;}
+#cover .cv-foot span{font-size:11px;color:rgba(213,160,149,.85);letter-spacing:1px;}
+#cover #cvClear{background:none;border:none;color:#D5A095;font-size:11px;letter-spacing:1px;
+  text-decoration:underline;font-family:inherit;padding:12px 0 12px 12px;}
 #cover .sub{text-align:center;margin-top:26px;font-size:13px;color:var(--muted);letter-spacing:6px;}
 #cover .receipt{font-family:"Kaiti SC",KaiTi,STKaiti,serif;color:#4F4130;font-size:14px;line-height:1.8;}
 #cover .receipt .rt{font-size:10px;letter-spacing:3px;color:#B49B6C;margin:6px 0 3px;font-family:inherit;}
@@ -440,7 +465,7 @@ body.noticedim::after{content:'';position:fixed;inset:0;background:rgba(42,38,32
 .tchip.tried b{background:#C9A15A;color:#fff;border-color:#C9A15A;}
 
 /* confirm */
-#confirm{position:absolute;inset:0;background:rgba(42,38,32,.35);z-index:30;display:flex;
+#confirm{position:fixed;inset:0;background:rgba(42,38,32,.5);z-index:80;display:flex;
   align-items:center;justify-content:center;padding:32px;}
 #confirm .card{background:var(--bg);border-radius:16px;padding:22px 20px;max-width:320px;width:100%;
   border:1.5px solid var(--ink);}
@@ -816,6 +841,7 @@ function mgMsg(text){
 function renderGame(nd){
   var def = mgDefFor(nd.game);
   document.body.classList.add('mgmode');
+  acts.innerHTML = '';
   stage.innerHTML = '';
   var wrap = document.createElement('div'); wrap.className = 'mg';
   wrap.innerHTML =
@@ -827,11 +853,13 @@ function renderGame(nd){
     '<div class="mg-hint">拖动菜盘放到对应桌号 · 也可以先点菜，再点桌</div>'+
     '<div class="mg-msg"></div>';
   stage.appendChild(wrap);
-  var myPr = (S.promises || []).filter(function(pr){ return pr.game === nd.game && pr.done === undefined; })[0];
+  var myPrs = (S.promises || []).filter(function(pr){ return pr.game === nd.game && pr.done === undefined; });
   var prBar = wrap.querySelector('#mgPromise');
-  if(myPr && prBar){
-    var cond = myPr.type === 'first' ? '（看首盘）' : (myPr.type === 'nocomplaint' ? '（别掀桌）' : '（都得端上）');
-    prBar.textContent = '诺：' + myPr.label + cond;
+  if(myPrs.length && prBar){
+    prBar.textContent = myPrs.map(function(pr){
+      var cond = pr.type === 'first' ? '（看首盘）' : (pr.type === 'nocomplaint' ? '（别掀桌）' : '（都得端上）');
+      return pr.label + cond;
+    }).join(' · ');
     prBar.style.display = 'block';
   }
 
@@ -843,7 +871,7 @@ function renderGame(nd){
     var isKey = (t === def.key);
     var isTarget = def.dishes.some(function(d){ return d[1] === t; });
     if(isKey) td.classList.add('key');
-    var prHit = (S.promises || []).some(function(pr){ return pr.game === nd.game && pr.tables.indexOf(t) >= 0 && pr.done === undefined; });
+    var prHit = (S.promises || []).some(function(pr){ return pr.game === nd.game && pr.done === undefined && pr.tables.indexOf(t) >= 0; });
     if(prHit) td.classList.add('promise');
     td.innerHTML = '<span class="mt-n">'+t+(isKey?'<i>主</i>':'')+'</span>'+
       '<img class="mt-img" alt="">'+
@@ -1121,7 +1149,8 @@ function pushHistory(){
 function addPromise(pr){
   if(!pr) return;
   S.promises = S.promises || [];
-  S.promises = S.promises.filter(function(p){ return p.game !== pr.game; });
+  var dup = S.promises.some(function(p){ return p.label === pr.label; });
+  if(dup) return;
   S.promises.push({ label: pr.label, tables: pr.tables, type: pr.type, game: pr.game });
   save();
 }
@@ -1657,12 +1686,12 @@ var NODES = {
     {t:'老太太敲了敲碗。'},
     {sp:'老太太', t:'"凉菜先上，我们边吃边等——我等得起。"'},
     {sp:'阿禾', t:'"老板——十、十二桌，我端不过来……"'},
-    {t:'你把围裙往肩上一勒。'}
+    {t:'你弯腰把围裙从轮印里抽出来，先没系。'}
   ], btn:'继续'},
 
   /* 第二拍：刘顺把十二桌报成自己的 */
   s05:{img:4, lines:[
-    {t:'你捡起围裙，搭回肩上。'},
+    {t:'围裙在腰上绕两圈，系紧。'},
     {t:'刘顺捏着转席单进了门，拇指盖住最下面一栏。'},
     {sp:'刘顺', t:'"老姐姐，十二桌我都替您问好了。现在起身，我带路。"'},
     {t:'老太太把寿碗一扣，碗底磕在桌上。'},
@@ -2217,6 +2246,7 @@ function render(){
   if(nd.death){ stageSwap(function(){ renderDeath(nd); }); return; }
   if(nd.failcard){ stageSwap(function(){ renderFailEnd(nd); }); return; }
 
+  var sameImg = nd.img && nd.img === curImg && !nd.hero;
   stageSwap(function(){
   stage.innerHTML = '';
   stage.classList.toggle('fb', nd.fb === '1988');
@@ -2304,7 +2334,7 @@ function render(){
       };
     }, delay);
   }
-  });
+  }, sameImg);
   stage.scrollTop = 0;
 }
 
@@ -2331,8 +2361,8 @@ function showPromiseIntro(then){
   '</div>';
   document.getElementById('piOk').onclick = function(){ cf.style.display='none'; then(); };
 }
-function stageSwap(build){
-  if(FAST){ build(); return; }
+function stageSwap(build, skip){
+  if(FAST || skip){ build(); return; }
   var ghost = document.createElement('div');
   ghost.className = 'stghost';
   ghost.innerHTML = stage.innerHTML;
@@ -2364,33 +2394,24 @@ function renderCover(){
   var sv = loadSave();
   var resumable = sv && sv.node !== 'cover';
   cov.innerHTML =
-    '<div class="cv-top">'+
-      '<div class="signboard">'+
-        '<div class="lamp"></div>'+
-        '<span class="pillar l"></span><span class="pillar r"></span>'+
-        '<h1>这家店<br>今晚不关门</h1>'+
-      '</div>'+
-      '<div class="sub">第一夜 · 十二桌</div>'+
-      '<div class="doorwrap">'+
-        '<img class="door" src="{{DOOR}}" alt="回春楼店门">'+
-        '<div class="doorlight"></div>'+
-        '<div class="chop">回春<br>楼印</div>'+
-      '</div>'+
-      '<div class="receipt">'+
-        '<div class="rline">全城都等你关门。你偏要今晚把店开起来。</div>'+
-        '<div class="rt">收 条</div>'+
-        '今收到寿宴十二桌全款。此据。'+
-        '<div class="rs"><span>回春楼 · 收讫</span><span>三十年前 立</span></div>'+
-      '</div>'+
+    '<div class="nightbg"><img src="{{NIGHT}}" alt="回春楼夜街"></div>'+
+    '<div class="cv-scrim-top"></div>'+
+    '<div class="cv-scrim-bottom"></div>'+
+    '<div class="cv-glow" id="cvGlow"></div>'+
+    '<div class="cv-title">'+
+      '<h1>这家店<br>今晚不关门</h1>'+
+      '<div class="cv-sub">第一夜 · 十二桌</div>'+
     '</div>'+
-    '<div class="cbtns">'+
+    '<div class="cv-acts">'+
       (resumable
-        ? '<button class="btn primary" id="cvResume" type="button">继续这一晚</button>'+
-          '<button class="btn ghost" id="cvStart" type="button" style="margin-top:8px;">今晚开店</button>'
-        : '<button class="btn primary" id="cvStart" type="button">今晚开店</button>')+
-      '<button class="btn ghost" id="cvMap" type="button" style="margin-top:8px;box-shadow:none;">剧情图鉴</button>'+
-      '<button id="cvClear" type="button">清除进度</button>'+
-      '<div class="meta">单机短篇 · 约 6 分钟 · 进度自动保存</div>'+
+        ? '<button class="btn cvbtn primary" id="cvResume" type="button">继续这一晚</button>'+
+          '<button class="btn cvbtn ghost" id="cvStart" type="button" style="margin-top:10px;">今晚开店</button>'
+        : '<button class="btn cvbtn primary" id="cvStart" type="button">今晚开店</button>')+
+      '<button id="cvMap" type="button">剧情图鉴</button>'+
+      '<div class="cv-foot">'+
+        '<span>单机短篇 · 约 6 分钟</span>'+
+        '<button id="cvClear" type="button">清除进度</button>'+
+      '</div>'+
     '</div>';
   document.getElementById('cvStart').onclick = function(){
     if(resumable){
@@ -2412,48 +2433,13 @@ function renderCover(){
       document.getElementById('owNew').onclick = function(){
         cf.style.display='none';
         cov.style.display='none';
-        resetState();
-        showPromiseIntro(function(){ go('s00p1'); });
+        startNewGame();
       };
       return;
     }
     cov.style.display='none';
-    resetState();
-    showPromiseIntro(function(){ go('s00p1'); });
+    startNewGame();
   };
-  document.getElementById('cvMap').onclick = function(){ renderMap(); };
-  var cvClear = document.getElementById('cvClear');
-  if(cvClear){
-    cvClear.onclick = function(){
-      var cf = document.getElementById('confirm');
-      cf.style.display='flex';
-      cf.innerHTML = '<div class="card">'+
-        '<div class="ct">清除所有进度？</div>'+
-        '<div class="cd">本局进度、已解锁路线、成就、分支树收集，全部清空。此操作不可恢复。</div>'+
-        '<button class="btn ghost" id="clNo" type="button">先不了</button>'+
-        '<button class="btn primary" id="clYes" type="button">全部清除</button>'+
-      '</div>';
-      document.getElementById('clNo').onclick = function(){ cf.style.display='none'; };
-      document.getElementById('clYes').onclick = function(){
-        cf.innerHTML = '<div class="card">'+
-          '<div class="ct">不可恢复，确定？</div>'+
-          '<div class="cd">本局进度、路线（X/8）、成就、分支树收集，即将全部清空。</div>'+
-          '<button class="btn ghost" id="cl2No" type="button">取消</button>'+
-          '<button class="btn primary" id="cl2Yes" type="button">全部清空</button>'+
-        '</div>';
-        document.getElementById('cl2No').onclick = function(){ cf.style.display='none'; };
-        document.getElementById('cl2Yes').onclick = function(){
-          cf.style.display='none';
-          ['ot_save','ot_routes','ot_ach','ot_tree'].forEach(function(k){
-            try{ localStorage.removeItem(k); }catch(e){}
-          });
-          resetState();
-          renderCover();
-          cov.style.display='flex';
-        };
-      };
-    };
-  }
   if(resumable){
     document.getElementById('cvResume').onclick = function(){
       cov.style.display='none';
@@ -2461,6 +2447,43 @@ function renderCover(){
       curImg = 0;
       go(S.node);
     };
+  }
+  document.getElementById('cvMap').onclick = function(){ renderMap(); };
+  document.getElementById('cvClear').onclick = function(){
+    var cf = document.getElementById('confirm');
+    cf.style.display='flex';
+    cf.innerHTML = '<div class="card">'+
+      '<div class="ct">清除所有进度？</div>'+
+      '<div class="cd">路线、结局、图鉴都会重新开始。</div>'+
+      '<button class="btn ghost" id="clNo" type="button">先不了</button>'+
+      '<button class="btn dangerbtn" id="clYes" type="button">清除</button>'+
+    '</div>';
+    document.getElementById('clNo').onclick = function(){ cf.style.display='none'; };
+    document.getElementById('clYes').onclick = function(){
+      cf.innerHTML = '<div class="card">'+
+        '<div class="ct">再确认一次</div>'+
+        '<div class="cd">这一步不可恢复。</div>'+
+        '<button class="btn ghost" id="cl2No" type="button">先不了</button>'+
+        '<button class="btn dangerbtn" id="cl2Yes" type="button">确认清除</button>'+
+      '</div>';
+      document.getElementById('cl2No').onclick = function(){ cf.style.display='none'; };
+      document.getElementById('cl2Yes').onclick = function(){
+        cf.style.display='none';
+        try{ localStorage.removeItem('ot_save'); localStorage.removeItem('ot_routes'); localStorage.removeItem('ot_ach'); localStorage.removeItem('ot_tree'); }catch(e){}
+        renderCover();
+      };
+    };
+  };
+}
+
+function startNewGame(){
+  var glow = document.getElementById('cvGlow');
+  if(glow && !FAST){
+    glow.classList.add('on');
+    setTimeout(function(){ resetState(); showPromiseIntro(function(){ go('s00p1'); }); }, 240);
+  } else {
+    resetState();
+    showPromiseIntro(function(){ go('s00p1'); });
   }
 }
 

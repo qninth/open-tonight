@@ -303,7 +303,7 @@ async function toG1(p) {
       await sleep(120);
     };
     for (let i = 0; i < 6; i++) await nadv();
-    await nadv(0); await nadv(); await nadv(); await nadv();
+    await nadv(0); await nadv(); await nadv();
     await p.waitForFunction(() => !!window.__mg, { timeout: 8000 });
     await sleep(1500); // 模拟开局观察
     await p.evaluate(() => window.otFinishGame(true)); await sleep(500);
